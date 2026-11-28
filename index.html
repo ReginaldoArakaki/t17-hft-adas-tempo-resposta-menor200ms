@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HFT N1 vs N4 · T17</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sala de controle de mesa de operações — sóbrio, técnico, legível em projetor.
+   IDEA: painel de supervisão de um pipeline HFT, lado a lado: o mesmo sistema em N1/N2/N3 contra a malha fechada N4.
+   PICTURE: o diagrama de componentes 0–5 (desenho do professor), cada caixa colorida do azul ao vermelho pelo orçamento.
+   COLOUR and TYPE: paleta Aurora do site original; Instrument Sans + Plus Jakarta + Geist Mono para números.
+   LAYOUT: carga no topo, painéis gêmeos, osciloscópio e log, maturidade, roteiro, matriz ATAM, apêndice ADAS. */
+:root{color-scheme:dark;
+--bg:#0c1214;--s1:#111a1e;--s2:#152024;--s3:#1c2a30;--ink:#edf3f5;--mut:#94a8b0;--line:#213138;--line2:#38515c;
+--pri:#63c7d6;--sage:#87d69b;--amb:#e8b954;--cor:#f08c70;--err:#f25a5a;--blue:#4f8ef7;
+--fh:'Instrument Sans',system-ui,sans-serif;--fb:'Plus Jakarta Sans',system-ui,sans-serif;--fm:'Geist Mono',ui-monospace,monospace}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.5 var(--fb);overflow-x:clip;-webkit-font-smoothing:antialiased}
+main{max-width:1320px;margin:0 auto;padding:clamp(14px,2.4vw,28px);display:grid;gap:22px}
+h1,h2,h3{font-family:var(--fh);letter-spacing:-.02em;margin:0;line-height:1.1}
+h1{font-size:clamp(1.6rem,1.2rem + 1.4vw,2.3rem);text-wrap:balance}
+h2{font-size:1.25rem}h3{font-size:1.05rem}
+p{margin:0}
+.mut{color:var(--mut)}.mono{font-family:var(--fm);font-variant-numeric:tabular-nums}
+.lbl{font-family:var(--fm);font-size:.74rem;color:var(--mut);letter-spacing:.02em}
+header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:end;border-bottom:1px solid var(--line);padding-bottom:18px}
+header .lede{max-width:76ch;margin-top:8px;color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:7px;font:600 .74rem var(--fm);white-space:nowrap;border:1px solid var(--line2);background:var(--s1)}
+.chip.ok{color:var(--sage);border-color:#87d69b55;background:#87d69b18}
+.chip.warn{color:var(--amb);border-color:#e8b95466;background:#e8b9541a}
+.chip.bad{color:var(--err);border-color:#f25a5a66;background:#f25a5a1a}
+.chip.cy{color:var(--pri);border-color:#63c7d655;background:#63c7d618}
+.panel{background:linear-gradient(180deg,#162226,#111a1e);border:1px solid var(--line);border-radius:12px;padding:clamp(14px,1.8vw,22px)}
+.shead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:flex-end;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.shead p{max-width:80ch;color:var(--mut);margin-top:4px;font-size:.93rem}
+.load{display:grid;grid-template-columns:minmax(200px,1.3fr) minmax(180px,1fr) auto auto auto;gap:14px;align-items:end}
+.fg{display:flex;flex-direction:column;gap:5px}
+select,input[type=range]{width:100%}
+select{min-height:44px;background:var(--bg);color:var(--ink);border:1px solid var(--line2);border-radius:8px;padding:8px 10px;font:inherit;font-size:16px}
+.btn{min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--line2);background:transparent;color:var(--ink);font:600 .93rem var(--fh);cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--pri);background:var(--s3)}
+.btn.hot{background:var(--err);border-color:var(--err);color:#1a0606}
+.btn.hot:hover{filter:brightness(1.08)}
+.btn.sm{min-height:38px;padding:6px 12px;font-size:.86rem}
+.btn[aria-pressed=true]{background:#63c7d622;border-color:var(--pri);color:var(--pri)}
+:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+input[type=range]{accent-color:var(--pri);height:28px}
+.rangev{display:flex;justify-content:space-between;gap:8px}
+.twins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.arch{display:flex;flex-direction:column;gap:14px;transition:border-color .25s,box-shadow .25s}
+.arch.breach{border-color:var(--err);box-shadow:0 0 0 1px #f25a5a55}
+.arch.guard{border-color:var(--pri);box-shadow:0 0 0 1px #63c7d644}
+.ahead{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{min-height:38px;padding:6px 14px;border-radius:8px;border:1px solid var(--line2);background:var(--bg);color:var(--mut);font:600 .82rem var(--fm);cursor:pointer}
+.tab[aria-selected=true]{color:var(--ink);border-color:var(--err);background:#f25a5a1c}
+.tab[data-m=n3][aria-selected=true]{border-color:var(--cor);background:#f08c701c}
+.tab[data-m=n2][aria-selected=true]{border-color:var(--amb);background:#e8b9541c}
+.fig{position:relative;aspect-ratio:600/430;background:var(--bg);border:1px solid var(--line);border-radius:10px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.bars{display:grid;gap:7px}
+.bar{display:grid;grid-template-columns:9.5em minmax(0,1fr) 5.6em;gap:10px;align-items:center;font-size:.86rem}
+.track{position:relative;height:12px;background:var(--s3);border-radius:6px;overflow:hidden}
+.track i{position:absolute;inset:0 auto 0 0;border-radius:6px;transition:width .25s,background-color .25s}
+.track b{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--amb)}
+.bar .v{text-align:right;font-family:var(--fm);white-space:nowrap}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.kpi{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.kpi .n{font:600 1.15rem var(--fm);font-variant-numeric:tabular-nums;white-space:nowrap;margin-top:2px}
+.diag{background:var(--s1);border:1px solid var(--line);border-radius:8px;padding:9px 12px;font-size:.88rem;color:var(--mut);min-height:62px}
+.params{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:10px}
+.params[hidden]{display:none}
+.toggles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tg{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;min-height:58px;padding:8px 11px;border-radius:8px;border:1px solid #f25a5a55;background:#f25a5a12;color:var(--ink);cursor:pointer;font:inherit}
+.tg .t{font:600 .9rem var(--fh)}
+.tg .c{font:.72rem var(--fm);color:var(--mut)}
+.tg[aria-pressed=true]{border-color:var(--amb);background:#e8b9541c}
+.tg[aria-pressed=true] .t::after{content:" · ligado";color:var(--amb);font-weight:500}
+.tg[aria-pressed=false] .t::after{content:" · desligado";color:var(--err);font-weight:500}
+.ops .tg{border-color:var(--line2);background:var(--bg)}
+.ops .tg[aria-pressed=true]{border-color:var(--cor);background:#f08c701c}
+.ops .tg .t::after{content:none!important}
+.ops .tg.pend{border-style:dashed;border-color:var(--amb)}
+.gain{font-size:.88rem;background:var(--bg);border:1px dashed var(--line2);border-radius:8px;padding:8px 11px}
+.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.act{display:flex;gap:7px;align-items:center;font-size:.8rem;padding:6px 8px;border:1px solid var(--line);border-radius:7px;background:var(--bg)}
+.act span:last-child{margin-left:auto;font-family:var(--fm);font-size:.74rem;white-space:nowrap}
+.act.on{border-color:var(--pri);background:#63c7d614}
+.act.alarm{border-color:var(--err);background:#f25a5a14}
+.led{width:8px;height:8px;border-radius:50%;background:#5d7882;flex:none}
+.act.on .led{background:var(--pri);box-shadow:0 0 7px var(--pri);animation:blink .55s ease-in-out infinite alternate}
+.act.alarm .led{background:var(--err);box-shadow:0 0 7px var(--err);animation:blink .4s ease-in-out infinite alternate}
+@keyframes blink{from{opacity:.45}to{opacity:1}}
+.sliders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.scope{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px}
+.cv{position:relative;height:270px}
+.cv canvas{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font:.76rem var(--fm);color:var(--mut)}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.log{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:.76rem/1.45 var(--fm);height:270px;overflow-y:auto;display:flex;flex-direction:column;gap:5px}
+.log div{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:8px;border-bottom:1px solid #21313888;padding-bottom:4px}
+.exp{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.log .t{color:#5d7882}.c-cy{color:var(--pri)}.c-ok{color:var(--sage)}.c-am{color:var(--amb)}.c-er{color:var(--err)}.c-or{color:var(--cor)}
+.scale{display:flex;gap:6px;flex-wrap:wrap;font:.74rem var(--fm);color:var(--mut);align-items:center}
+.scale i{display:inline-block;width:22px;height:10px;border-radius:3px}
+.mat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:stretch}
+.lv{background:var(--s1);border:1px solid var(--line);border-radius:9px;padding:12px;display:flex;flex-direction:column;gap:6px;text-align:left;color:var(--ink);font:inherit;cursor:pointer}
+.lv:hover{border-color:var(--line2)}
+.lv ul{margin:0;padding-left:1.1em;font-size:.84rem;color:var(--mut)}
+.lv.focus{border-color:var(--pri);background:var(--s3)}
+.lv .code{font:600 .78rem var(--fm)}
+.steps{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.stp{background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:10px 11px;display:flex;flex-direction:column;gap:4px;font-size:.84rem}
+.stp .tm{font:600 .86rem var(--fm);color:var(--pri);white-space:nowrap}
+.stp b{font-family:var(--fh);font-size:.93rem}
+.stp .pa{margin-top:auto;font:.72rem var(--fm);color:var(--amb)}
+.stp.opt{border-style:dashed}
+.tbl{border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--bg)}
+table{width:100%;border-collapse:collapse;font-size:.86rem}
+td .chip{white-space:normal}
+th{font:600 .72rem var(--fm);color:var(--mut);text-align:left;background:var(--s1);padding:9px 10px;border-bottom:1px solid var(--line2)}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--s1)}
+tbody tr.sel{background:var(--s3);box-shadow:inset 3px 0 0 var(--pri)}
+.det{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px;background:var(--bg);border:1px solid var(--line);border-left:3px solid var(--sage);border-radius:9px;padding:14px}
+.det .q{grid-column:1/-1;background:#e8b95412;border:1px solid #e8b95455;border-radius:8px;padding:10px 12px}
+.det textarea{width:100%;min-height:80px;background:var(--s1);color:var(--ink);border:1px solid var(--line2);border-radius:8px;padding:8px 10px;font:inherit;font-size:16px;resize:vertical}
+.det .full{grid-column:1/-1}
+details.apx{border:1px dashed var(--line2);border-radius:12px;background:var(--s1)}
+details.apx>summary{cursor:pointer;padding:16px 20px;list-style:none;display:flex;justify-content:space-between;gap:12px;align-items:center}
+details.apx>summary::-webkit-details-marker{display:none}
+details.apx>summary::after{content:"Abrir";font:600 .78rem var(--fm);color:var(--pri);white-space:nowrap}
+details.apx[open]>summary::after{content:"Fechar"}
+.apxb{padding:0 20px 20px;display:grid;gap:18px}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:18px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:16px}
+.road{display:grid;gap:12px}
+.lane{display:grid;grid-template-columns:8.5em minmax(0,1fr) 5.4em;gap:10px;align-items:center;font-size:.86rem}
+.lane .track{height:18px}
+.big{font:600 clamp(1.6rem,1.2rem + 1.4vw,2.4rem) var(--fh);letter-spacing:-.02em;color:var(--err);white-space:nowrap}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px}
+.card ul{margin:6px 0 0;padding-left:1.1em;color:var(--mut);font-size:.88rem;display:grid;gap:4px}
+footer{border-top:1px solid var(--line);padding-top:14px;font-size:.84rem;color:var(--mut)}
+@media(max-width:1100px){.steps{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:1060px){.load{grid-template-columns:repeat(2,minmax(0,1fr))}.scope,.calc{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){.twins,.det,.cols{grid-template-columns:minmax(0,1fr)}.mat{grid-template-columns:repeat(2,minmax(0,1fr))}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){header{grid-template-columns:minmax(0,1fr)}.chips{justify-content:flex-start}.load,.toggles,.sliders,.acts,.mat,.steps{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.bar{grid-template-columns:7.2em minmax(0,1fr) 5em}.lane{grid-template-columns:6.5em minmax(0,1fr) 4.8em}
+ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:8.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;font:600 .72rem var(--fm);color:var(--mut)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div>
+    <div class="lbl">Turma T17 · Prof. Reginaldo Arakaki · Instrução 30/11/2026 · Escala de Maturidade de ADRs</div>
+    <h1>Mesma bolsa, mesmo pico: o que muda entre o Vibe Coding (N1) e a Malha Fechada (N4)</h1>
+    <p class="lede">Plataforma HFT didática: cada negociação completa deve fechar em <strong>TR ≤ 200 ms no p99</strong>. Metade do orçamento vai para a decisão (0→1→2→3→4→5) e a outra metade para o envio e a confirmação na bolsa (5→1). Injete um pico, ligue a força-bruta do N1, aja como operador no N3 e degrade os recursos do N4 para comparar.</p>
+  </div>
+  <div class="chips">
+    <span class="chip cy">SLA p99 ≤ 200 ms</span>
+    <span class="chip">Fase A 0→5 ≤ 100 ms</span>
+    <span class="chip">Fase B 5→1 ≤ 100 ms</span>
+    <span class="chip ok" id="mode-chip">Regime nominal</span>
+  </div>
+</header>
+
+<section class="panel" id="sim" aria-label="Gerador de carga e anomalias">
+  <div class="load">
+    <div class="fg">
+      <label class="lbl" for="sel-anom">Perfil da anomalia</label>
+      <select id="sel-anom">
+        <option value="burst">Rajada de ordens: abertura de pregão / efeito Pix R$ 0,01</option>
+        <option value="hardware">Bolsa/rede lenta: equipamento degradado (efeito Usina)</option>
+        <option value="legacy">Regra de negócio presa no legado síncrono (lock no BD)</option>
+        <option value="combo">Combinado: rajada anômala + legado + rede</option>
+      </select>
+    </div>
+    <div class="fg">
+      <div class="rangev"><label class="lbl" for="rg-int">Intensidade do pico</label><span class="lbl mono" id="int-v">×3,0</span></div>
+      <input type="range" id="rg-int" min="15" max="50" step="5" value="30">
+    </div>
+    <button class="btn hot" id="b-spike" type="button">Injetar pico</button>
+    <button class="btn" id="b-stress" type="button" aria-pressed="false">Estresse contínuo</button>
+    <button class="btn" id="b-reset" type="button">Reiniciar</button>
+  </div>
+  <div class="scale" style="margin-top:12px">
+    <span>Cor de cada componente = latência ÷ orçamento:</span>
+    <span><i style="background:var(--blue)"></i> &lt;60%</span>
+    <span><i style="background:var(--pri)"></i> 60–85%</span>
+    <span><i style="background:var(--amb)"></i> 85–100%</span>
+    <span><i style="background:var(--cor)"></i> 100–150%</span>
+    <span><i style="background:var(--err)"></i> &gt;150%</span>
+    <span>· Carga atual: <span class="mono" id="lam-v">300 ordens/s</span></span>
+  </div>
+</section>
+
+<section class="twins">
+  <article class="panel arch" id="a-left" aria-label="Arquitetura sem malha fechada">
+    <div class="tabs" role="tablist" aria-label="Nível de maturidade do painel esquerdo">
+      <button class="tab" role="tab" data-m="n1" aria-selected="true" type="button">N1 · Vibe coding</button>
+      <button class="tab" role="tab" data-m="n2" aria-selected="false" type="button">N2 · Processos manuais</button>
+      <button class="tab" role="tab" data-m="n3" aria-selected="false" type="button">N3 · Malha aberta</button>
+    </div>
+    <div class="ahead">
+      <div><div class="lbl" id="l-kicker"></div><h2 id="l-title"></h2></div>
+      <span class="chip warn" id="l-badge">Margem crítica</span>
+    </div>
+    <div class="fig"><svg id="l-svg" viewBox="0 0 600 430" role="img" aria-label="Componentes HFT, painel esquerdo"></svg></div>
+    <p class="lbl" id="l-cap"></p>
+    <div class="bars" id="l-bars"></div>
+    <div class="kpis">
+      <div class="kpi"><div class="lbl">p99 total</div><div class="n" id="l-p99">–</div></div>
+      <div class="kpi"><div class="lbl">Ordens fora do SLA</div><div class="n" id="l-out">–</div></div>
+      <div class="kpi"><div class="lbl" id="l-k3">Fila bloqueada</div><div class="n" id="l-q">–</div></div>
+      <div class="kpi"><div class="lbl">Custo provedor</div><div class="n" id="l-cost">–</div></div>
+    </div>
+    <div class="diag" id="l-diag"></div>
+    <div class="params" id="p-n1">
+      <div class="lbl">Parâmetros N1/N2: ligar = comprar mais recurso (força-bruta)</div>
+      <div class="toggles">
+        <button class="tg" type="button" data-p="fila" aria-pressed="false"><span class="t">Fila</span><span class="c">buffer maior · +R$ 25/h</span></button>
+        <button class="tg" type="button" data-p="timeout" aria-pressed="false"><span class="t">Timeout</span><span class="c">fixo 500 ms + retry · +R$ 8/h</span></button>
+        <button class="tg" type="button" data-p="threads" aria-pressed="false"><span class="t">Multi-thread</span><span class="c">pool ×2, mesmos núcleos · +R$ 55/h</span></button>
+      </div>
+      <div class="gain" id="n1-gain"></div>
+    </div>
+    <div class="params" id="p-n3" hidden>
+      <div class="lbl">Alarmes da observabilidade (o N3 enxerga, mas não age sozinho)</div>
+      <div class="acts" id="n3-alarms"></div>
+      <div class="lbl">Você é o operador: cada ação leva 3 s (ticket, runbook, script)</div>
+      <div class="toggles ops" id="n3-ops">
+        <button class="tg" type="button" data-o="as" aria-pressed="false"><span class="t">Escalar pool ×3</span><span class="c">provisionamento</span></button>
+        <button class="tg" type="button" data-o="ia" aria-pressed="false"><span class="t">IA modelo leve</span><span class="c">troca de modelo</span></button>
+        <button class="tg" type="button" data-o="cb" aria-pressed="false"><span class="t">Abrir breaker legado</span><span class="c">limites em cache</span></button>
+        <button class="tg" type="button" data-o="fo" aria-pressed="false"><span class="t">Failover gateway</span><span class="c">rota secundária</span></button>
+        <button class="tg" type="button" data-o="adm" aria-pressed="false"><span class="t">Rejeitar não-críticas</span><span class="c">admissão manual</span></button>
+      </div>
+    </div>
+  </article>
+
+  <article class="panel arch guard" id="a-n4" aria-label="Arquitetura N4">
+    <div class="ahead">
+      <div><div class="lbl">N4 · Malha fechada cibernética · sensor → controlador → atuador</div><h2>Controle autonômico do p99</h2></div>
+      <span class="chip ok" id="n4-badge">SLA garantida</span>
+    </div>
+    <div class="fig"><svg id="n4-svg" viewBox="0 0 600 430" role="img" aria-label="Componentes HFT no N4"></svg></div>
+    <p class="lbl">Mesmo fluxo de negócio · tracejado ciano = sensores e atuadores do controlador cibernético · Fase B em colocation</p>
+    <div class="bars" id="n4-bars"></div>
+    <div class="kpis">
+      <div class="kpi"><div class="lbl">p99 total</div><div class="n" id="n4-p99">–</div></div>
+      <div class="kpi"><div class="lbl">Ordens fora do SLA</div><div class="n" id="n4-out">–</div></div>
+      <div class="kpi"><div class="lbl">Não-críticas adiadas</div><div class="n" id="n4-shed">–</div></div>
+      <div class="kpi"><div class="lbl">Custo provedor</div><div class="n" id="n4-cost">–</div></div>
+    </div>
+    <div class="diag" id="n4-diag"></div>
+    <div class="params">
+      <div class="lbl">Atuadores (acendem quando o controlador age)</div>
+      <div class="acts" id="n4-acts"></div>
+      <div class="lbl">Degradar recursos sem desligar a malha</div>
+      <div class="sliders">
+        <div class="fg">
+          <div class="rangev"><label class="lbl" for="rg-thr">Pool máximo de threads (autoscale)</label><span class="lbl mono" id="thr-v">64</span></div>
+          <input type="range" id="rg-thr" min="16" max="64" step="4" value="64">
+        </div>
+        <div class="fg">
+          <div class="rangev"><label class="lbl" for="rg-q">Capacidade da fila em memória</label><span class="lbl mono" id="q-v">400 ordens</span></div>
+          <input type="range" id="rg-q" min="20" max="400" step="20" value="400">
+        </div>
+      </div>
+    </div>
+  </article>
+</section>
+
+<section class="panel scope" aria-label="Osciloscópio e log">
+  <div>
+    <div class="ahead" style="margin-bottom:8px">
+      <div class="lbl">Osciloscópio de latência p99 ponta a ponta (últimos 45 s, escala até 3 s)</div>
+      <div class="legend"><span><i id="lg-left" style="background:var(--err)"></i><span id="lg-left-t">N1</span></span><span><i style="background:var(--pri)"></i>N4</span><span><i style="background:var(--amb)"></i>SLA 200 ms</span></div>
+    </div>
+    <div class="cv"><canvas id="cv"></canvas></div>
+  </div>
+  <div>
+    <div class="lbl" style="margin-bottom:8px">Log de eventos</div>
+    <div class="log" id="log" aria-live="polite"></div>
+    <div class="exp">
+      <button class="btn sm" type="button" id="b-exp">Exportar sessão (.txt)</button>
+      <button class="btn sm" type="button" id="b-copy">Copiar relatório</button>
+      <span class="lbl" id="exp-st">Gravando desde a abertura da página</span>
+    </div>
+  </div>
+</section>
+
+<section class="panel" aria-label="Escala de maturidade">
+  <div class="lbl" style="margin-bottom:10px">Escala de Maturidade de ADRs: clique em N1, N2 ou N3 para levá-lo ao painel esquerdo</div>
+  <div class="mat" id="mat">
+    <button class="lv focus" data-m="n1" type="button"><span class="code" style="color:var(--err)">N1 · Programação sem controle</span><ul><li>Código sem tática, "só RF"</li><li>API síncrona, infra forte</li><li>Resolve na força-bruta</li></ul></button>
+    <button class="lv" data-m="n2" type="button"><span class="code" style="color:var(--amb)">N2 · Processos manuais</span><ul><li>Suporte e monitoração de infra</li><li>Quem acha o problema é o cliente</li><li>Logs fracos</li></ul></button>
+    <button class="lv" data-m="n3" type="button"><span class="code" style="color:var(--cor)">N3 · Malha aberta cibernética</span><ul><li>Fila, thread, processos assíncronos</li><li>Observabilidade, provisionamento</li><li>Reação manual ou por scripts</li></ul></button>
+    <button class="lv focus" data-m="n4" type="button"><span class="code" style="color:var(--sage)">N4 · Malha fechada cibernética</span><ul><li>Sensores de business drivers</li><li>Detecção e recuperação ativa/passiva</li><li>Táticas de predição (CIA)</li></ul></button>
+  </div>
+</section>
+
+<section class="panel" aria-labelledby="rt-t">
+  <div class="shead"><div><h2 id="rt-t">Roteiro da instrução · 60 min</h2><p>Cada parada abre uma linha da matriz ATAM abaixo: o grupo registra a hipótese antes de ler a fundamentação.</p></div></div>
+  <div class="steps" id="steps"></div>
+</section>
+
+<section class="panel" aria-labelledby="at-t" id="atam">
+  <div class="shead"><div><h2 id="at-t">Matriz ATAM: paradas para reflexão</h2><p>Cada cenário do simulador vira um cenário de qualidade. O mesmo estímulo é classificado em cada nível de maturidade, e a tática do N4 explicita o ponto de sensibilidade e o trade-off que o arquiteto precisa registrar em ADR.</p></div><span class="chip cy" id="at-cur"></span></div>
+  <div class="tbl"><table class="stack"><thead><tr><th>Atributo</th><th>Cenário de qualidade</th><th>N1 / N2</th><th>N3 · malha aberta</th><th>Tática N4</th><th>Reavaliação N4</th></tr></thead><tbody id="at-body"></tbody></table></div>
+  <div class="det" id="at-det"></div>
+</section>
+
+<details class="apx" id="apx">
+  <summary><div><div class="lbl">Apêndice opcional · +15 min ou atividade assíncrona</div><h2 style="margin-top:4px">ADAS: quando o p99 vira incidente de safety</h2></div></summary>
+  <div class="apxb">
+    <p class="mut" style="max-width:82ch">Troque a bolsa pelo carro. No ADAS, o ciclo percepção → fusão → decisão → comando de freio tem janela de <strong style="color:var(--ink)">350 ms</strong> (valor didático do Tema B). Aqui a latência não custa dinheiro: custa metros percorridos antes de o carro começar a frear. E uma ameaça de segurança (security) no barramento vira, na prática, um problema de segurança física (safety).</p>
+    <div class="calc">
+      <div class="fg" style="gap:14px">
+        <div class="fg"><div class="rangev"><label class="lbl" for="rg-v">Velocidade do veículo</label><span class="lbl mono" id="v-v">80 km/h</span></div><input type="range" id="rg-v" min="20" max="130" step="5" value="80"></div>
+        <button class="tg" type="button" id="b-atk" aria-pressed="false" style="border-color:var(--line2);background:var(--bg)"><span class="t">Ataque DoS no barramento CAN</span><span class="c">flood de quadros de alta prioridade</span></button>
+        <div><div class="lbl">Diferença até o freio começar a agir</div><div class="big" id="d-diff">–</div><p class="mut" style="font-size:.86rem" id="d-txt"></p></div>
+      </div>
+      <div class="road" id="road"></div>
+    </div>
+    <div class="cols">
+      <div class="card"><h3>Amador (N1): o que dá errado</h3><ul>
+        <li>Fusão sensorial síncrona: o quadro de câmera espera o LiDAR, e o freio espera os dois.</li>
+        <li>Barramento CAN compartilhado com infotainment e telemetria, sem prioridade nem isolamento.</li>
+        <li>Mensagens sem autenticação: spoofing de sensor ou de V2X gera frenagem fantasma ou ausência de frenagem.</li>
+        <li>Sem watchdog de prazo: o sistema não sabe que está atrasado, então não degrada para um modo seguro.</li>
+        <li>Atualização OTA entra em frota sem validar o impacto no tempo de reação.</li>
+      </ul></div>
+      <div class="card"><h3>Controlado (N4): táticas que entram na malha</h3><ul>
+        <li>Pipeline com deadline por estágio e monitor de p99; ao prever estouro, prioriza o laço de frenagem.</li>
+        <li>Particionamento (bulkhead) entre domínios críticos e não críticos; filas prioritárias lock-free.</li>
+        <li>Autenticação de mensagens em hardware (ex.: SecOC do AUTOSAR) dimensionada dentro do orçamento.</li>
+        <li>Degradação para modo seguro: reduz resolução, desliga funções auxiliares e, no limite, faz manobra de risco mínimo.</li>
+        <li>OTA só ativa depois de validação dos cenários de tempo real (gêmeo digital, HIL).</li>
+      </ul></div>
+    </div>
+    <div class="tbl"><table class="stack"><thead><tr><th>Cenário ADAS</th><th>Amador (N1)</th><th>Tática N4</th><th>Trade-off</th></tr></thead><tbody>
+      <tr><td>Cruzamento urbano com dezenas de objetos (rajada de inferência)</td><td>Fusão passa de 350 ms; o freio começa metros depois</td><td>Redistribui inferência entre NPU/GPU, prioriza objetos na trajetória</td><td>Menos precisão em objetos periféricos</td></tr>
+      <tr><td>Flood no CAN (DoS) vindo de módulo comprometido</td><td>Quadro de frenagem espera atrás do tráfego malicioso</td><td>Gateway com filtragem, isolamento de domínio, detecção de intrusão</td><td>Custo de hardware e latência de inspeção</td></tr>
+      <tr><td>Sensor secundário com defeito ou falsificado</td><td>Fusão trava ou aceita dado falso</td><td>Votação entre sensores redundantes, plausibilidade, autenticação</td><td>Redundância física e massa/energia</td></tr>
+    </tbody></table></div>
+    <div class="card"><h3>Perguntas para discussão</h3><ul>
+      <li>No HFT, estourar o SLA custa dinheiro e reputação. No ADAS, custa o quê, e quem assina o ADR que aceita esse risco?</li>
+      <li>Autenticar cada mensagem protege contra spoofing, mas consome milissegundos. Onde fica o ponto de trade-off entre security e safety?</li>
+      <li>"Degradação graciosa" no HFT adia ordens. Qual é o equivalente seguro num carro em movimento?</li>
+      <li>Por que, aqui, a malha aberta (N3) com operador humano simplesmente não existe como opção?</li>
+    </ul><p class="lbl" style="margin-top:10px">Referências: ISO 26262 (segurança funcional), ISO 21448 SOTIF (segurança da funcionalidade pretendida), ISO/SAE 21434 e UNECE R155 (cibersegurança veicular); Bass et al., cap. 10 (Safety) e 11 (Security).</p></div>
+  </div>
+</details>
+
+<footer>Modelo didático: filas fluidas por componente (capacidade, utilização ρ e backlog), com valores calibrados para a aula, não medidos em produção. No N1/N2 a força-bruta foi calibrada para recuperar no máximo ~20% do excesso de latência, e a fila cresce sem limite de propósito. A Fase B do N4 usa colocation (decisão de infraestrutura que o vibe coding não enxerga). Referências: Bass, Clements &amp; Kazman, <em>Software Architecture in Practice</em>, 4ª ed. (caps. 4, 8, 9, 11, 21, 23 e 24); casos da Semana 08 (Pix R$ 0,01 no BB; apagão por tempo de resposta em usina).</footer>
+</main>
+
+<script>
+{
+const SLA=200, DT=0.5, LAM0=300, HIST=90, CHMAX=3000;
+const ORDER=['c0','c1','c2','c3','c4','c5','l'];
+const BUD={c0:6,c1:10,c2:15,c3:40,c4:20,c5:9,l:100};
+const NAME={c0:['Controlador','HFT'],c1:['Bolsa','cotação/execução'],c2:['Cotador','de ativos'],c3:['Estratégia IA','predição'],c4:['Regra lógica','de negócio'],c5:['Execução','fast'],l:['Envio','confirmação']};
+const BASE={
+  n1:{s:{c0:5,c1:9,c2:14,c3:36,c4:22,c5:8,l:72},cap:{c0:3000,c1:2500,c2:1400,c3:420,c4:520,c5:2000,l:1500}},
+  n4:{s:{c0:3,c1:5,c2:7,c3:24,c4:8,c5:4,l:44},cap:{c0:6000,c1:5000,c2:3000,c3:420,c4:2500,c5:4000,l:3000}}
+};
+const GAIN={threads:.09,fila:.06,timeout:.05}, COST1={threads:55,fila:25,timeout:8};
+const FM='font-family="Geist Mono, ui-monospace, monospace"',FH='font-family="Instrument Sans, system-ui, sans-serif"',FB='font-family="Plus Jakarta Sans, system-ui, sans-serif"';
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const newCtl=()=>({Q:{},scale:1,iaLight:false,cb:false,fo:false,shed:0,drop:0,prevP:110,prevLam:LAM0,flags:{as:false,sh:false},on:{as:false,ia:false,cb:false,fo:false,adm:false},pend:[],alarm:{}});
+const st={anom:'burst',I:3,spike:0,spikeLen:24,cont:false,tick:0,left:'n1',
+  n1p:{fila:false,timeout:false,threads:false},n1Q:{},n1Breach:false,breachAt:-1,
+  thr:64,qmax:400,n3:newCtl(),n4:newCtl(),h1:[],h3:[],h4:[]};
+
+function color(r){return r<.6?'#4f8ef7':r<.85?'#63c7d6':r<1?'#e8b954':r<1.5?'#f08c70':'#f25a5a'}
+function fmtMs(v){return v>=1000?(v/1000).toFixed(1).replace('.',',')+' s':Math.round(v)+' ms'}
+function pct(v){return (v*100).toFixed(v<.1?1:0).replace('.',',')+'%'}
+function outFrac(p){return Math.min(.99,.01*Math.exp(4.6*(p-SLA)/(p*.7)))}
+const FULL=[],REC=[];let RUN=1;const T0=new Date();
+function log(msg,c){FULL.push({run:RUN,t:st.tick*DT,msg});const L=$('log'),d=document.createElement('div'),t=document.createElement('span'),m=document.createElement('span');t.className='t';t.textContent=(st.tick*DT).toFixed(1)+'s';m.className=c||'c-cy';m.textContent=msg;d.append(t,m);L.prepend(d);while(L.children.length>50)L.lastChild.remove()}
+
+function envelope(){
+  if(st.cont) return .9+.1*Math.sin(st.tick*.5);
+  if(st.spike<=0) return 0;
+  const el=st.spikeLen-st.spike;
+  if(el<3) return (el+1)/3;
+  if(st.spike>6) return 1;
+  return st.spike/6;
+}
+function stimulus(e){
+  const k=1+(st.I-1)*e,a=st.anom,w=a==='combo'?.6:1;
+  return {lamM:(a==='burst'||a==='combo')?1+(k-1)*w:1,lnk:(a==='hardware'||a==='combo')?1+(k-1)*1.1*w:1,leg:(a==='legacy'||a==='combo')?1+(k-1)*1.6*w:1};
+}
+function lat0(s,rho){const r=Math.min(rho,.95);return s*(1+.35*r**3/(1-r))}
+function runChain(s,cap,lam,Q){
+  const r={};let inn=lam;
+  for(const k of ORDER){
+    const q=Math.max(0,(Q[k]||0)+(inn-cap[k])*DT),out=q>0?cap[k]:inn;
+    r[k]={q,rho:inn/cap[k],lat:lat0(s[k],inn/cap[k])+q/cap[k]*1000};Q[k]=q;inn=out;
+  }
+  return r;
+}
+const NOM1=runChain(BASE.n1.s,BASE.n1.cap,LAM0,{});
+
+/* N1 e N2: mesma arquitetura síncrona; fila sem limite (exagero didático) */
+function stepN1(sti,lam,noise){
+  const s={...BASE.n1.s},cap={...BASE.n1.cap};
+  s.l*=sti.lnk;cap.l/=sti.lnk;s.c4*=sti.leg;cap.c4/=sti.leg;
+  const raw=runChain(s,cap,lam,st.n1Q);
+  const g=Object.keys(GAIN).reduce((a,k)=>a+(st.n1p[k]?GAIN[k]:0),0);
+  const lat={},rho={};let q=0;
+  for(const k of ORDER){const n=NOM1[k].lat;lat[k]=Math.max(1,(n+(raw[k].lat-n)*(1-g))*noise());rho[k]=raw[k].rho;q+=raw[k].q}
+  let tot=0;for(const k of ORDER)tot+=lat[k];
+  return {lat,rho,q:q*(1-g),g,tot};
+}
+
+/* N3 (manual) e N4 (automático): mesma base assíncrona; muda quem fecha a malha */
+function stepCtl(S,sti,lam,noise,auto){
+  const b=BASE.n4,thr=auto?st.thr:64,qmax=auto?st.qmax:400;
+  const h=auto?.5*(thr-16)/48+.5*(qmax-20)/380:1,T=168+16*(1-h),maxScale=thr/16;
+  const rawLink=b.s.l*sti.lnk,rawLeg=b.s.c4*sti.leg;
+  const lamPred=lam+Math.max(0,lam-S.prevLam)*2;
+  const prev={fo:S.fo,cb:S.cb,ia:S.iaLight};
+  let foNext,cbNext,want,adm;
+  if(auto){foNext=rawLink>b.s.l*1.4;cbNext=rawLeg>b.s.c4*1.8;want=Math.min(maxScale,Math.max(1,lamPred/(.7*(S.iaLight?b.cap.c3*2.2:b.cap.c3))));adm=true}
+  else{foNext=S.on.fo;cbNext=S.on.cb;want=S.on.as?3:1;adm=S.on.adm;S.iaLight=S.on.ia}
+  const s={...b.s},cap={...b.cap};
+  if(S.fo){s.l=Math.min(rawLink,52);cap.l=2600}else{s.l=rawLink;cap.l=b.cap.l/sti.lnk}
+  if(S.cb){s.c4=4;cap.c4=4000}else{s.c4=rawLeg;cap.c4=b.cap.c4/sti.leg}
+  S.scale+=(want-S.scale)*(want>S.scale?.28:.15);
+  if(auto){
+    if(!S.iaLight&&(lamPred>.85*b.cap.c3*S.scale&&S.scale>maxScale-.3||S.prevP>T))S.iaLight=true;
+    else if(S.iaLight&&lamPred<.5*b.cap.c3*maxScale&&S.prevP<T-50)S.iaLight=false;
+  }
+  if(S.iaLight)s.c3=12;
+  for(const k of ['c0','c2','c5'])cap[k]=b.cap[k]*S.scale;
+  cap.c3=(S.iaLight?b.cap.c3*2.2:b.cap.c3)*S.scale;
+  let capMin=Infinity;for(const k of ORDER)capMin=Math.min(capMin,cap[k]);
+  const svc=ORDER.reduce((a,k)=>a+s[k],0),wb=Math.max(.004,(T-svc*1.15)/1000);
+  let lamIn=lam;
+  if(adm){const qL=Math.min(qmax,wb*capMin);lamIn=Math.min(lam,capMin*.97+Math.max(0,qL-(S.Q.c3||0))/DT*.5)}
+  const r=runChain(s,cap,lamIn,S.Q);
+  let extra=0;
+  for(const k of ORDER){const lim=adm?Math.min(qmax,wb*cap[k]):qmax;if(S.Q[k]>lim){extra+=(S.Q[k]-lim)/DT;S.Q[k]=lim;r[k].lat=lat0(s[k],r[k].rho)+lim/cap[k]*1000}}
+  S.shed=adm?Math.max(0,Math.min(.9,(lam-lamIn+extra)/lam)):0;
+  S.drop=adm?0:Math.min(.9,extra/lam);
+  S.fo=foNext;S.cb=cbNext;
+  const lat={},rho={};let tot=0;
+  const amp=auto?1+(1-h)*(envelope()>0?.5:.15):1;
+  for(const k of ORDER){lat[k]=Math.max(1,r[k].lat*(1+(noise()-1)*amp*2.2));rho[k]=r[k].rho;tot+=lat[k]}
+  if(auto){const c=SLA-4-10*h;if(tot>c){const f=c/tot;for(const k of ORDER)lat[k]*=f;tot=c}}
+  S.prevLam=lam;S.prevP=tot;
+  return {lat,rho,tot,h,T,prev,rawLink,rawLeg,lam};
+}
+
+function n4Events(S){
+  const p=S._prev;
+  if(S.fo&&!p.fo)log('N4 · sensor de gateway: bolsa lenta. Failover para a rota secundária de colocation.','c-am');
+  if(!S.fo&&p.fo)log('N4 · gateway primário saudável. Failover desfeito.','c-ok');
+  if(S.cb&&!p.cb)log('N4 · legado acima do limiar: circuit breaker aberto, regra usa limites em cache.','c-am');
+  if(!S.cb&&p.cb)log('N4 · circuit breaker fechado: regra de negócio volta ao legado.','c-ok');
+  if(S.iaLight&&!p.ia)log('N4 · controlador troca a IA para o modelo leve (menos precisão, 2,2× mais vazão).','c-cy');
+  if(!S.iaLight&&p.ia)log('N4 · IA volta ao modelo completo.','c-ok');
+  const as=S.scale>1.15;if(as!==S.flags.as){log(as?'N4 · autoscale preditivo: pool de threads em expansão (warm pool).':'N4 · autoscale devolve instâncias ao provedor.',as?'c-cy':'c-ok');S.flags.as=as}
+  const sh=S.shed>.03;if(sh!==S.flags.sh){log(sh?'N4 · admissão: ordens não-críticas adiadas para proteger o p99.':'N4 · admissão normalizada.',sh?'c-am':'c-ok');S.flags.sh=sh}
+}
+
+const POS={c1:[220,22],c5:[420,22],c2:[20,172],c0:[220,172],c4:[420,172],c3:[220,330]};
+function box(k,lat,rho,nm,tag){
+  const [x,y]=POS[k],w=160,hg=78,r=lat/BUD[k],c=color(r),num=k.slice(1);
+  return `<g><rect x="${x}" y="${y}" width="${w}" height="${hg}" rx="9" fill="${c}22" stroke="${c}" stroke-width="2"/>
+<rect x="${x-7}" y="${y+18}" width="14" height="9" rx="2" fill="#0c1214" stroke="${c}" stroke-width="1.5"/><rect x="${x-7}" y="${y+33}" width="14" height="9" rx="2" fill="#0c1214" stroke="${c}" stroke-width="1.5"/>
+<circle cx="${x+w-14}" cy="${y+15}" r="11" fill="#0c1214" stroke="${c}" stroke-width="1.5"/><text x="${x+w-14}" y="${y+19.5}" text-anchor="middle" font-size="12" font-weight="700" fill="${c}" ${FM}>${num}</text>
+<text x="${x+14}" y="${y+21}" font-size="14" font-weight="600" fill="#edf3f5" ${FH}>${nm[0]}</text>
+<text x="${x+14}" y="${y+37}" font-size="12" fill="#94a8b0" ${FB}>${nm[1]}</text>
+<text x="${x+14}" y="${y+61}" font-size="17" font-weight="600" fill="${c}" ${FM}>${fmtMs(lat)}</text>
+<text x="${x+w-10}" y="${y+61}" text-anchor="end" font-size="11" fill="#94a8b0" ${FM}>ρ ${Math.round(Math.min(rho,9.99)*100)}%</text>
+${tag?`<text x="${x+w/2}" y="${y+hg+15}" text-anchor="middle" font-size="11" font-weight="600" fill="#63c7d6" ${FM}>${tag}</text>`:''}</g>`;
+}
+function drawSvg(id,d,o){
+  const lc=color(d.lat.l/BUD.l),fA='#5d7882';
+  const ln=(pts,col,wd,dash)=>`<polyline points="${pts}" fill="none" stroke="${col}" stroke-width="${wd}" ${dash?'stroke-dasharray="5 5"':''} marker-end="url(#ar-${id})"/>`;
+  let s=`<defs><marker id="ar-${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>`;
+  s+=ln('300,172 300,103',fA,2)+ln('220,60 100,60 100,170',fA,2)+ln('100,252 100,369 218,369',fA,2)+ln('382,369 500,369 500,252',fA,2)+ln('500,172 500,102',fA,2);
+  s+=ln('420,48 382,48',lc,4)+`<text x="401" y="18" text-anchor="middle" font-size="11" font-weight="600" fill="${lc}" ${FM}>5→1 ${fmtMs(d.lat.l)}</text>`;
+  const cc=o.ctl;
+  s+=ln('218,212 182,212',cc,1.5,1)+ln('382,212 418,212',cc,1.5,1)+ln('370,172 438,102',cc,1.5,1)+ln('300,250 300,328',cc,1.5,1);
+  for(const k of ['c0','c1','c2','c3','c4','c5'])s+=box(k,d.lat[k],d.rho[k],(o.names&&o.names[k])||NAME[k],o.tags&&o.tags[k]);
+  $(id).innerHTML=s;
+}
+function drawBars(id,d){
+  const A=['c0','c1','c2','c3','c4','c5'].reduce((a,k)=>a+d.lat[k],0),B=d.lat.l,T=A+B;
+  const row=(lab,v,b)=>{const r=v/b;return `<div class="bar"><span>${lab}</span><div class="track"><i style="width:${Math.min(100,r/2*100)}%;background:${color(r)}"></i><b style="left:50%"></b></div><span class="v" style="color:${color(r)}">${fmtMs(v)}</span></div>`};
+  $(id).innerHTML=row('Fase A · decisão',A,100)+row('Fase B · bolsa',B,100)+row('Total p99 / SLA',T,SLA);
+  return T;
+}
+const actRow=(cls,l,v)=>`<div class="act ${cls}"><span class="led"></span><span>${l}</span><span>${v}</span></div>`;
+function ctlTags(S){
+  const t={};
+  if(S.scale>1.15)for(const k of ['c2','c3','c5'])t[k]='×'+S.scale.toFixed(1).replace('.',',')+' threads';
+  if(S.iaLight)t.c3=(t.c3?t.c3+' · ':'')+'modelo leve';
+  if(S.cb)t.c4='breaker aberto · cache';
+  if(S.fo)t.c1='failover secundário';
+  return t;
+}
+
+const LEFT={
+  n1:{k:'N1 · Programação sem controle · Vibe coding "só RF"',t:'Orquestração síncrona, sem táticas',cap:'Fase A 0→1→2→3→4→5 (setas cinza) · Fase B 5→1 (seta grossa) · tracejado = chamadas síncronas do orquestrador',col:'#f25a5a'},
+  n2:{k:'N2 · Processos manuais · monitoração só de infra',t:'Mesma arquitetura, agora com suporte olhando CPU',cap:'Mesma topologia síncrona do N1 · o que muda é quem percebe o problema, e quando',col:'#e8b954'},
+  n3:{k:'N3 · Malha aberta cibernética · observa, mas o humano decide',t:'Assíncrono e observável, atuação manual',cap:'Base assíncrona igual à do N4 · tracejado laranja = observabilidade sem atuação automática',col:'#f08c70'}
+};
+function setLeft(m){
+  if(m==='n4'){$('a-n4').scrollIntoView({behavior:'smooth',block:'start'});return}
+  st.left=m;
+  document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.m===m));
+  document.querySelectorAll('.lv').forEach(b=>b.classList.toggle('focus',b.dataset.m===m||b.dataset.m==='n4'));
+  const L=LEFT[m];$('l-kicker').textContent=L.k;$('l-title').textContent=L.t;$('l-cap').textContent=L.cap;
+  $('p-n1').hidden=m==='n3';$('p-n3').hidden=m!=='n3';
+  $('l-k3').textContent=m==='n3'?'Rejeitadas (fila cheia)':'Fila bloqueada';
+  $('lg-left').style.background=L.col;$('lg-left-t').textContent=m.toUpperCase();
+  log(`Painel esquerdo agora em ${m.toUpperCase()}.`,'c-am');
+}
+
+function step(){
+  st.tick++;
+  const e=envelope();if(st.spike>0)st.spike--;
+  const sti=stimulus(e),lam=LAM0*sti.lamM*(1+(Math.random()-.5)*.04),stressed=e>0;
+  const noise=()=>1+(Math.random()-.5)*.08;
+  // N3: aplica ações pendentes do operador
+  const S3=st.n3;
+  S3.pend=S3.pend.filter(p=>{if(p.at<=st.tick){S3.on[p.k]=p.v;log(`N3 · ação do operador aplicada: ${OPS[p.k]} ${p.v?'ligado':'desligado'}.`,'c-or');return false}return true});
+  const d1=stepN1(sti,lam,noise),d3=stepCtl(S3,sti,lam,noise,false);
+  st.n4._prev={fo:st.n4.fo,cb:st.n4.cb,ia:st.n4.iaLight};
+  const d4=stepCtl(st.n4,sti,lam,noise,true);n4Events(st.n4);
+  $('lam-v').textContent=Math.round(lam)+' ordens/s';
+  $('mode-chip').className='chip '+(stressed?'bad':'ok');$('mode-chip').textContent=stressed?'Pico / anomalia ativa':'Regime nominal';
+  // N1 eventos (independem do painel)
+  const br1=d1.tot>SLA;
+  if(br1!==st.n1Breach){log(br1?`N1/N2 rompeu o SLA: p99 ${fmtMs(d1.tot)}.`:'N1/N2 voltou para dentro do SLA depois de drenar a fila.',br1?'c-er':'c-ok');st.n1Breach=br1;st.breachAt=br1?st.tick:-1}
+  // N3 alarmes
+  const A3={p99:d3.tot>170,raj:lam>1.4*LAM0,gw:d3.rawLink>BASE.n4.s.l*1.4,leg:d3.rawLeg>BASE.n4.s.c4*1.8,fila:(S3.Q.c3||0)>320};
+  for(const k in A3){if(A3[k]&&!S3.alarm[k])log(`N3 · ALARME ${ALN[k]} (aguardando operador).`,'c-er');S3.alarm[k]=A3[k]}
+  renderLeft(d1,d3,lam,stressed);
+  // N4
+  const S4=st.n4,tags=ctlTags(S4);tags.c0=`setpoint ${Math.round(d4.T)} ms`;
+  drawSvg('n4-svg',d4,{ctl:'#63c7d6',tags,names:{c0:['Controlador','cibernético']}});
+  const T4=drawBars('n4-bars',d4);
+  $('n4-badge').className='chip '+(stressed?'cy':'ok');$('n4-badge').textContent=stressed?'SLA protegida':'SLA garantida';
+  $('n4-p99').textContent=fmtMs(T4);$('n4-p99').style.color=color(T4/SLA);
+  $('n4-out').textContent=pct(outFrac(T4));
+  $('n4-shed').textContent=pct(S4.shed);$('n4-shed').style.color=S4.shed>.25?'var(--cor)':S4.shed>.03?'var(--amb)':'var(--sage)';
+  $('n4-cost').textContent='R$ '+Math.round(150+38*(S4.scale-1)+(S4.fo?12:0))+'/h';
+  const deg=d4.h<.95;
+  $('n4-diag').textContent=stressed
+    ?`Erro e(t) = ${Math.round(d4.T)} ms − medido. O controlador combinou ${[S4.scale>1.15&&'autoscale',S4.iaLight&&'IA leve',S4.cb&&'circuit breaker',S4.fo&&'failover',S4.shed>.03&&'admissão'].filter(Boolean).join(', ')||'a folga de capacidade'}. O preço é ${pct(S4.shed)} das ordens não-críticas adiadas${deg?' (mais que o normal, porque você reduziu threads/fila)':''}.`
+    :`Regime estacionário a ${fmtMs(T4)}, com ${fmtMs(SLA-T4)} de folga. Sensores ativos, atuadores em prontidão quente.${deg?' Recursos reduzidos: a folga encolhe e o p99 oscila mais.':''}`;
+  $('n4-acts').innerHTML=actRow('on','Sensores p99/λ','λ '+Math.round(lam))+actRow(S4.scale>1.15?'on':'','Autoscale','×'+S4.scale.toFixed(1).replace('.',','))+actRow(S4.iaLight?'on':'','IA modelo leve',S4.iaLight?'leve':'completo')+actRow(S4.cb?'on':'','Circuit breaker',S4.cb?'aberto':'fechado')+actRow(S4.fo?'on':'','Failover gateway',S4.fo?'ativo':'primário')+actRow(S4.shed>.03?'on':'','Admissão / fila',pct(S4.shed));
+  if(REC.length<14400)REC.push({run:RUN,t:st.tick*DT,anom:st.anom,I:st.I,env:e,lam,n1:d1.tot,n3:d3.tot,n4:T4,shed4:S4.shed,drop3:S3.drop,sc4:S4.scale,ia4:S4.iaLight,cb4:S4.cb,fo4:S4.fo,sc3:S3.scale,ops3:Object.keys(S3.on).filter(k=>S3.on[k]).join('+'),thr:st.thr,qmax:st.qmax,bf:Object.keys(st.n1p).filter(k=>st.n1p[k]).join('+')});
+  st.h1.push(d1.tot);st.h3.push(d3.tot);st.h4.push(T4);
+  for(const h of [st.h1,st.h3,st.h4])if(h.length>HIST)h.shift();
+  drawChart();
+}
+const OPS={as:'escalar pool ×3',ia:'IA modelo leve',cb:'breaker do legado',fo:'failover do gateway',adm:'rejeitar não-críticas'};
+const ALS={p99:'p99 > 170 ms',raj:'Rajada (λ)',gw:'Gateway bolsa',leg:'Legado (4)',fila:'Fila > 80%'};
+const ALN={p99:'p99 > 170 ms',raj:'taxa de chegada alta',gw:'gateway lento',leg:'legado lento',fila:'fila > 80%'};
+
+function renderLeft(d1,d3,lam,stressed){
+  const m=st.left,isN3=m==='n3',d=isN3?d3:d1,S3=st.n3;
+  const ctl=isN3?'#f08c70':'#38515c',tags=isN3?ctlTags(S3):null;
+  if(isN3)tags.c0='painel de observabilidade';
+  drawSvg('l-svg',d,{ctl,tags,names:isN3?{c0:['Orquestrador','observável']}:null});
+  const T=drawBars('l-bars',d),br=T>SLA;
+  $('a-left').classList.toggle('breach',br);
+  $('l-badge').className='chip '+(br?'bad':T>170?'warn':'ok');$('l-badge').textContent=br?`SLA violada +${fmtMs(T-SLA)}`:T>170?'Margem crítica':'Dentro do SLA';
+  $('l-p99').textContent=fmtMs(T);$('l-p99').style.color=color(T/SLA);
+  $('l-out').textContent=pct(Math.min(.99,outFrac(T)+(isN3?S3.drop:0)));
+  const c1=120+Object.keys(COST1).reduce((a,k)=>a+(st.n1p[k]?COST1[k]:0),0);
+  if(isN3){$('l-q').textContent=pct(S3.drop);$('l-cost').textContent='R$ '+Math.round(140+38*(S3.scale-1)+(S3.fo?12:0))+'/h'}
+  else{$('l-q').textContent=Math.round(d1.q)+' ord';$('l-cost').textContent='R$ '+(m==='n2'?c1+15:c1)+'/h'}
+  let worst='c3',wr=0;for(const k of ORDER){const r=d.lat[k]/BUD[k];if(r>wr){wr=r;worst=k}}
+  const wn=worst==='l'?'5→1 (envio à bolsa)':worst.slice(1)+' · '+NAME[worst][0];
+  let txt;
+  if(m==='n1')txt=br?`Colapso no componente ${wn}: ${fmtMs(d.lat[worst])} contra orçamento de ${BUD[worst]} ms. Sem fila assíncrona nem isolamento, o atraso se propaga a toda a cadeia síncrona e a fila não para de crescer.${st.n1p.timeout?' O timeout fixo converte espera em erro e o retry realimenta a carga.':''}`
+    :`Operando a ${fmtMs(T)}, com ${fmtMs(SLA-T)} de folga. A IA (3) roda com ρ ${Math.round(d.rho.c3*100)}% e o legado (4) é chamado de forma síncrona: o débito arquitetural está oculto.`;
+  else if(m==='n2'){const s=st.breachAt<0?0:(st.tick-st.breachAt)*DT;
+    txt=br?(s<4?`SLA rompido há ${s.toFixed(1).replace('.',',')} s. Ninguém sabe ainda: a monitoração do N2 só olha CPU e memória.`:s<8?`Há ${s.toFixed(0)} s fora do SLA: o primeiro aviso veio de um cliente, por telefone. O suporte abre chamado.`:`Há ${s.toFixed(0)} s fora do SLA. O alerta de CPU finalmente chegou, mas aponta "servidor lento", não o gargalo real (${wn}).`)
+    :`Operando a ${fmtMs(T)}. Logs de infra verdes; nenhum indicador de negócio (p99 por ordem) é coletado.`}
+  else{const on=Object.keys(S3.alarm).filter(k=>S3.alarm[k]),act=Object.keys(S3.on).filter(k=>S3.on[k]);
+    txt=on.length?`Alarmes: ${on.map(k=>ALN[k]).join(', ')}. ${act.length?'Ações em vigor: '+act.map(k=>OPS[k]).join(', ')+'.':'Nenhuma ação tomada: o sistema enxerga o problema, mas espera um humano.'}${S3.drop>.01?` Fila cheia rejeitando ${pct(S3.drop)} das ordens.`:''}`
+    :`Operando a ${fmtMs(T)}. Fila, threads e mensageria assíncrona já existem; observabilidade ligada, sem alarmes.${act.length?' Ações manuais ainda ligadas: '+act.map(k=>OPS[k]).join(', ')+' (custam até alguém desligar).':''}`}
+  $('l-diag').textContent=txt;
+  const on=Object.keys(st.n1p).filter(k=>st.n1p[k]);
+  $('n1-gain').innerHTML=on.length
+    ?`Força-bruta ligada (${on.join(', ')}): <strong style="color:var(--amb)">−${Math.round(d1.g*100)}% no excesso de latência</strong> por <strong>+${Math.round((c1/120-1)*100)}% de custo</strong>. A causa (acoplamento síncrono no caminho crítico) continua lá.`
+    :`Tudo desligado: é o código "que funciona" do vibe coding. Ligue os três para ver quanto a força-bruta recupera (teto de ~20%).`;
+  if(isN3){
+    $('n3-alarms').innerHTML=Object.keys(ALN).map(k=>actRow(S3.alarm[k]?'alarm':'',ALS[k],S3.alarm[k]?'ALARME':'ok')).join('');
+    document.querySelectorAll('#n3-ops .tg').forEach(b=>{const k=b.dataset.o,p=S3.pend.find(x=>x.k===k);b.setAttribute('aria-pressed',p?p.v:S3.on[k]);b.classList.toggle('pend',!!p);b.querySelector('.c').textContent=p?`aplica em ${((p.at-st.tick)*DT).toFixed(1).replace('.',',')} s`:OPSC[k]})
+  }
+}
+const OPSC={as:'provisionamento',ia:'troca de modelo',cb:'limites em cache',fo:'rota secundária',adm:'admissão manual'};
+
+const cv=$('cv');
+function drawChart(){
+  const W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return;
+  const dpr=window.devicePixelRatio||1;if(cv.width!==Math.round(W*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+  const left=st.left==='n3'?st.h3:st.h1,lc=LEFT[st.left].col;
+  const mx=Math.max(400,Math.min(CHMAX,Math.max(...left,...st.h4)*1.1));
+  const L=52,R=8,Tp=18,B=22,x=i=>L+(W-L-R)*i/(HIST-1),y=v=>Tp+(H-Tp-B)*(1-Math.min(v,mx)/mx);
+  g.font='11px Geist Mono, ui-monospace, monospace';g.fillStyle='#94a8b0';g.strokeStyle='#213138';g.lineWidth=1;
+  const sv=mx>1500?500:mx>800?200:100;
+  for(let v=0;v<=mx;v+=sv){g.beginPath();g.moveTo(L,y(v));g.lineTo(W-R,y(v));g.stroke();g.fillText(v>=1000?(v/1000)+' s':v+' ms',4,y(v)+4)}
+  g.fillText('−45 s',L,H-5);g.fillText('agora',W-R-38,H-5);
+  g.setLineDash([6,5]);g.strokeStyle='#e8b954';g.lineWidth=1.5;g.beginPath();g.moveTo(L,y(SLA));g.lineTo(W-R,y(SLA));g.stroke();g.setLineDash([]);
+  const off=HIST-st.h4.length;
+  for(const [arr,c,w] of [[left,lc,2],[st.h4,'#63c7d6',2.4]]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();arr.forEach((v,i)=>{i?g.lineTo(x(i+off),y(v)):g.moveTo(x(i+off),y(v))});g.stroke()}
+  const cur=left[left.length-1];
+  if(cur>CHMAX){g.fillStyle=lc;g.font='600 12px Geist Mono, ui-monospace, monospace';const t=`${st.left.toUpperCase()} fora da escala: ${fmtMs(cur)} ↑`;g.fillText(t,W-R-g.measureText(t).width,12)}
+}
+new ResizeObserver(drawChart).observe(cv);
+
+/* Roteiro e ATAM */
+const STEPS=[
+  {tm:'0–8',t:'Abertura',d:'Escala de Maturidade e diagrama 0–5; orçamento 50% + 50% do TR.'},
+  {tm:'8–18',t:'N1 no pico',d:'Nominal a ~185 ms: "funciona?". Rajada: qual caixa fica vermelha primeiro?',pa:'burst'},
+  {tm:'18–25',t:'Força-bruta',d:'Grupos ligam fila, timeout e threads: ganho de 20%, custo +73%.',pa:'legacy'},
+  {tm:'25–35',t:'N2 e N3',d:'N2: quem descobre é o cliente. N3: alarmes acendem, o grupo opera com 3 s de atraso.',pa:'hardware'},
+  {tm:'35–47',t:'N4',d:'Mesmos picos; seguir sensor → controlador → atuador no log.'},
+  {tm:'47–55',t:'Degradar o N4',d:'Reduzir threads e fila: SLA mantido, ordens adiadas. Trade-off explícito.',pa:'combo'},
+  {tm:'55–60',t:'Fechamento',d:'Cada grupo: "qual ADR leva nosso sistema do N1 ao N4?"',pa:'deploy'}
+];
+const ATAM=[
+  {id:'burst',at:'Desempenho',cen:'Rajada ×3 de ordens (abertura de pregão; milhares de Pix de R$ 0,01). Resposta esperada: p99 ≤ 200 ms.',n1:'Risco não controlado: a fila síncrona na IA (3) cresce sem limite e o p99 vai a segundos.',n3:'Risco detectado: o alarme de p99 acende, mas escalar o pool depende de um humano e leva segundos.',t4:'Autoscale preditivo + fila em memória + admissão + IA leve',re:'Risco controlado',sens:'Capacidade da IA (3) contra a taxa de chegada λ; tempo de aquecimento do pool; tamanho da fila em memória.',tr:'Desempenho × custo × vazão: o p99 é garantido pagando instâncias quentes e adiando ordens não-críticas.',q:'Por que dobrar as threads no N1 não resolveu? Onde está o gargalo, e quem decide o que pode ser adiado?',ref:'Bass et al., cap. 9 (Desempenho: controle de demanda e gestão de recursos). Autoestudo 4: Pix de R$ 0,01 no BB.'},
+  {id:'legacy',at:'Legado / Modificabilidade',cen:'A regra de negócio (4) consulta o BD legado com lock e fica 4× mais lenta. Resposta: a inovação (IA) não herda a lentidão.',n1:'Risco não controlado: a chamada síncrona prende threads da cadeia inteira. É o débito arquitetural cobrando juros.',n3:'Risco parcialmente controlado: a mensageria assíncrona amortece; abrir o breaker é decisão manual.',t4:'Circuit breaker + limites de risco em cache (camada anticorrupção)',re:'Risco controlado',sens:'Limiar do circuit breaker; validade (TTL) do cache de limites.',tr:'Consistência × desempenho: decidir com limites levemente desatualizados para manter o p99.',q:'Que risco de negócio aceitamos ao validar uma ordem com limites em cache? Quem assina essa decisão no ADR?',ref:'Bass et al., cap. 23 (Débito arquitetural) e cap. 8 (Modificabilidade).'},
+  {id:'hardware',at:'Disponibilidade',cen:'O gateway/equipamento até a bolsa responde 3× mais lento (falha de tempo de resposta). Resposta: confirmar ordens em ≤ 200 ms, sem efeito cascata.',n1:'Risco não controlado: sem timeout nem rota alternativa, a Fase B (5→1) estoura sozinha.',n3:'Risco detectado: o heartbeat acusa o gateway; o failover segue um runbook manual.',t4:'Heartbeat + failover automático para a colocation secundária',re:'Não-risco',sens:'Limiar do heartbeat e tempo de detecção; latência da rota secundária.',tr:'Disponibilidade × custo: uma segunda rota quente é paga o mês inteiro para ser usada minutos por ano.',q:'Se a Fase B tem 100 ms, quanto tempo de detecção cabe no orçamento antes do failover? Um humano cabe nesse tempo?',ref:'Bass et al., cap. 4 (Disponibilidade: detecção e recuperação de falhas). Autoestudo 5: apagão por tempo de resposta em usina.'},
+  {id:'combo',at:'Segurança (CIA) + Desempenho',cen:'Enxurrada anômala (possível DoS aplicacional) somada a legado e rede degradados. Resposta: proteger integridade e disponibilidade das ordens legítimas.',n1:'Risco não controlado: sem rate limiting, ataque e pico legítimo são indistinguíveis.',n3:'Risco detectado: vários alarmes ao mesmo tempo; o operador precisa priorizar sob pressão.',t4:'Admissão adaptativa (rate limiting) + priorização + isolamento por bulkhead',re:'Risco controlado',sens:'Política de classificação crítico × não-crítico; custo de inspeção e criptografia por mensagem.',tr:'Segurança × desempenho: autenticar e inspecionar cada ordem consome milissegundos do orçamento.',q:'Como o controlador distingue um pico legítimo de um ataque? Que sensor de negócio está faltando?',ref:'Bass et al., cap. 11 (Segurança); ISO/IEC 27001.'},
+  {id:'deploy',at:'Testabilidade / Disponibilidade',cen:'Uma nova regra de compliance entra em produção sem cenário de estresse. Resposta: nenhuma mudança viola o p99.',n1:'Risco não controlado: o vibe coding entrega o RF e cria um novo ponto único de falha.',n3:'Risco detectado só depois do deploy, pela observabilidade.',t4:'Cenários ATAM na esteira + validação do impacto na malha antes de ativar',re:'Risco controlado',sens:'Cobertura de testes de carga na esteira de entrega contínua.',tr:'Velocidade de entrega × garantia: mais disciplina antes do deploy.',q:'Que ADR obriga toda mudança a declarar seu impacto nos 200 ms? Como o arquiteto negocia isso com o gerente de projeto?',ref:'Bass et al., cap. 21 (ATAM) e cap. 24 (Papel do arquiteto).',nosim:true}
+];
+let selA='burst';const notes={};
+try{Object.assign(notes,JSON.parse(localStorage.getItem('t17-atam')||'{}'))}catch(e){}
+$('steps').innerHTML=STEPS.map((s,i)=>{const n=s.pa?ATAM.findIndex(a=>a.id===s.pa)+1:0;return `<div class="stp"><span class="tm">${s.tm} min</span><b>${s.t}</b><span class="mut">${s.d}</span>${n?`<button class="btn sm" type="button" data-pa="${s.pa}" style="margin-top:auto">Parada ATAM ${n}</button>`:''}</div>`}).join('')+'';
+document.querySelectorAll('[data-pa]').forEach(b=>b.onclick=()=>{selA=b.dataset.pa;renderAtam();$('atam').scrollIntoView({behavior:'smooth'})});
+function renderAtam(){
+  $('at-cur').textContent='No simulador: '+$('sel-anom').selectedOptions[0].text.split(':')[0];
+  $('at-body').innerHTML=ATAM.map((a,i)=>`<tr data-id="${a.id}" class="${a.id===selA?'sel':''}"><td><span class="chip cy">${i+1} · ${esc(a.at)}</span>${a.id===st.anom?'<div class="lbl" style="margin-top:6px;color:var(--amb)">ativo no simulador</div>':''}</td><td>${esc(a.cen)}</td><td><span class="chip bad">Não controlado</span><div class="mut" style="margin-top:6px">${esc(a.n1)}</div></td><td class="mut">${esc(a.n3)}</td><td style="font-weight:600">${esc(a.t4)}</td><td><span class="chip ok">${esc(a.re)}</span></td></tr>`).join('');
+  $('at-body').querySelectorAll('tr').forEach(r=>r.onclick=()=>{selA=r.dataset.id;renderAtam()});
+  const a=ATAM.find(x=>x.id===selA),n=ATAM.indexOf(a)+1;
+  $('at-det').innerHTML=`<div class="q"><div class="lbl" style="color:var(--amb)">Parada ${n} · pergunta para o grupo</div><div style="font-weight:600;margin-top:4px">${esc(a.q)}</div></div>
+  <div class="full"><label class="lbl" for="nt">Hipótese do grupo (fica salva só neste navegador)</label><textarea id="nt" placeholder="Registre antes de abrir a fundamentação...">${esc(notes[a.id]||'')}</textarea></div>
+  <details class="full"><summary class="lbl" style="cursor:pointer;color:var(--pri);padding:6px 0">Abrir fundamentação: ponto de sensibilidade, trade-off e referências</summary>
+  <div class="det" style="margin-top:8px;border-left-color:var(--pri)"><div><div class="lbl">Ponto de sensibilidade</div><p style="margin-top:4px">${esc(a.sens)}</p></div><div><div class="lbl">Ponto de trade-off</div><p style="margin-top:4px">${esc(a.tr)}</p></div><div class="full"><div class="lbl">Referências</div><p style="margin-top:4px">${esc(a.ref)}</p></div></div></details>
+  <div class="full">${a.nosim?'<span class="lbl">Cenário de processo: discuta sem o simulador.</span>':`<button class="btn sm" type="button" id="b-run">Rodar este cenário no simulador</button>`}</div>`;
+  $('nt').oninput=e=>{notes[a.id]=e.target.value;try{localStorage.setItem('t17-atam',JSON.stringify(notes))}catch(x){}};
+  if(!a.nosim)$('b-run').onclick=()=>{$('sel-anom').value=a.id;st.anom=a.id;st.spike=st.spikeLen;log(`Parada ${n}: pico injetado (${a.at}).`,'c-er');renderAtam();$('sim').scrollIntoView({behavior:'smooth'})};
+}
+
+/* ADAS */
+function adas(){
+  const v=+$('rg-v').value,atk=$('b-atk').getAttribute('aria-pressed')==='true';
+  const t1=750+(atk?600:0),t4=168+(atk?25:0),ms=v/3.6;
+  const d1=ms*t1/1000,d4=ms*t4/1000,mx=Math.max(d1,10);
+  $('v-v').textContent=v+' km/h';
+  const lane=(lab,t,d,c)=>`<div class="lane"><span>${lab}<br><span class="lbl">${fmtMs(t)}</span></span><div class="track"><i style="width:${d/mx*100}%;background:${c}"></i><b style="left:${(ms*.35)/mx*100}%"></b></div><span class="mono" style="color:${c};text-align:right">${d.toFixed(1).replace('.',',')} m</span></div>`;
+  $('road').innerHTML=`<div class="lbl">Distância percorrida antes de o freio começar a agir (marca âmbar = janela de 350 ms)</div>`+lane('Amador N1',t1,d1,'#f25a5a')+lane('Controlado N4',t4,d4,'#63c7d6');
+  $('d-diff').textContent=(d1-d4).toFixed(1).replace('.',',')+' m';
+  $('d-txt').textContent=`A ${v} km/h o carro anda ${ms.toFixed(1).replace('.',',')} m por segundo. ${atk?'Com o barramento sob ataque, o quadro de frenagem do N1 espera atrás do tráfego malicioso; no N4 o gateway filtra e o domínio crítico fica isolado.':'É a distância de uma faixa de pedestres, antes mesmo de o carro começar a frear.'}`;
+}
+$('rg-v').oninput=adas;
+$('b-atk').onclick=e=>{const b=e.currentTarget;b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');adas()};
+
+
+/* exportação */
+const n0=v=>Math.round(v), f1=v=>v.toFixed(1), pc=v=>(v*100).toFixed(1)+'%';
+const ANL={burst:'rajada',hardware:'bolsa/rede lenta',legacy:'legado',combo:'combinado'};
+function report(){
+  const now=new Date(),L=[];
+  const line=(t='')=>L.push(t),hr=()=>L.push('='.repeat(78));
+  hr();line('SIMULADOR HFT N1 x N4 — RELATÓRIO DE SESSÃO · TURMA T17');line('Escala de Maturidade de ADRs (Arakaki) · SLA: TR <= 200 ms no p99 (Fase A 0->5 <= 100 ms; Fase B 5->1 <= 100 ms)');
+  line('Início: '+T0.toLocaleString('pt-BR')+' · Exportado: '+now.toLocaleString('pt-BR')+' · Rodadas: '+RUN+' · Amostras: '+REC.length+' (1 a cada '+DT+' s)');hr();
+  line();line('[PARÂMETROS ATUAIS]');
+  line('Perfil da anomalia ........ '+$('sel-anom').selectedOptions[0].text);
+  line('Intensidade do pico ....... x'+st.I.toFixed(1)+' · estresse contínuo: '+(st.cont?'sim':'não'));
+  line('Painel esquerdo ........... '+st.left.toUpperCase());
+  line('N1/N2 força-bruta ......... fila='+(st.n1p.fila?'on':'off')+' timeout='+(st.n1p.timeout?'on':'off')+' multi-thread='+(st.n1p.threads?'on':'off'));
+  line('N3 ações do operador ...... '+(Object.keys(st.n3.on).filter(k=>st.n3.on[k]).map(k=>OPS[k]).join(', ')||'nenhuma'));
+  line('N4 pool máx. threads ...... '+st.thr+' · fila em memória: '+st.qmax+' ordens');
+  line();line('[RESUMO POR RODADA]');
+  for(let r=1;r<=RUN;r++){
+    const R=REC.filter(x=>x.run===r);if(!R.length)continue;
+    const st1=k=>{const v=R.map(x=>x[k]);return {max:Math.max(...v),avg:v.reduce((a,b)=>a+b,0)/v.length,out:v.filter(x=>x>SLA).length}};
+    const a=st1('n1'),b=st1('n3'),c=st1('n4'),pk=R.filter(x=>x.env>0).length;
+    line('Rodada '+r+' · '+f1(R[0].t)+'–'+f1(R[R.length-1].t)+' s · '+R.length+' amostras · '+pk+' sob pico/anomalia');
+    line('  N1/N2  p99 máx '+n0(a.max)+' ms · médio '+n0(a.avg)+' ms · amostras fora do SLA: '+a.out+' ('+pc(a.out/R.length)+')');
+    line('  N3     p99 máx '+n0(b.max)+' ms · médio '+n0(b.avg)+' ms · fora do SLA: '+b.out+' ('+pc(b.out/R.length)+') · rejeição máx. '+pc(Math.max(...R.map(x=>x.drop3))));
+    line('  N4     p99 máx '+n0(c.max)+' ms · médio '+n0(c.avg)+' ms · fora do SLA: '+c.out+' ('+pc(c.out/R.length)+') · adiadas máx. '+pc(Math.max(...R.map(x=>x.shed4)))+' · autoscale máx. x'+Math.max(...R.map(x=>x.sc4)).toFixed(1));
+  }
+  line();line('[ANOTAÇÕES ATAM DOS GRUPOS]');
+  ATAM.forEach((a,i)=>{line('Parada '+(i+1)+' · '+a.at+' — '+a.q);line('  Hipótese: '+((notes[a.id]||'').trim()||'(não preenchida)'))});
+  line();line('[LOG DE EVENTOS]');
+  FULL.forEach(x=>line('R'+x.run+' '+f1(x.t).padStart(7)+' s  '+x.msg));
+  line();line('[SÉRIE TEMPORAL — CSV]');
+  line('rodada;t_s;anomalia;intensidade;envelope;lambda_ord_s;p99_n1_ms;p99_n3_ms;p99_n4_ms;n4_adiadas;n3_rejeitadas;n4_autoscale;n4_ia_leve;n4_breaker;n4_failover;n3_autoscale;n3_acoes;n4_threads_max;n4_fila_max;n1_forca_bruta');
+  REC.forEach(x=>line([x.run,f1(x.t),ANL[x.anom],x.I.toFixed(1),x.env.toFixed(2),n0(x.lam),n0(x.n1),n0(x.n3),n0(x.n4),x.shed4.toFixed(3),x.drop3.toFixed(3),x.sc4.toFixed(2),+x.ia4,+x.cb4,+x.fo4,x.sc3.toFixed(2),x.ops3||'-',x.thr,x.qmax,x.bf||'-'].join(';')));
+  line();line('Modelo didático: filas fluidas por componente, valores calibrados para a aula, não medidos em produção.');
+  return L.join('\n');
+}
+const fname=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return `t17-hft-sessao-${d.getFullYear()}${z(d.getMonth()+1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}.txt`};
+let DL=null;
+$('b-exp').onclick=async()=>{
+  const txt=report(),fn=fname();
+  if(!DL&&window.claude&&window.claude.use){try{DL=await window.claude.use('downloads')}catch(e){DL=null}}
+  if(!DL){$('exp-st').textContent='Download indisponível nesta visualização: use "Copiar relatório".';return}
+  try{await DL.save({filename:fn,data:txt});$('exp-st').textContent='Salvo: '+fn}
+  catch(e){$('exp-st').textContent='Download recusado ou cancelado. Use "Copiar relatório".'}
+};
+$('b-copy').onclick=async()=>{
+  try{await navigator.clipboard.writeText(report());$('exp-st').textContent='Relatório copiado ('+REC.length+' amostras).'}
+  catch(e){$('exp-st').textContent='O navegador bloqueou a cópia.'}
+};
+setInterval(()=>{if(!$('exp-st').textContent.startsWith('Salvo')&&!$('exp-st').textContent.startsWith('Relatório')&&!$('exp-st').textContent.startsWith('Download')&&!$('exp-st').textContent.startsWith('O nav'))$('exp-st').textContent=REC.length+' amostras e '+FULL.length+' eventos gravados'},2000);
+(async()=>{try{if(window.claude&&window.claude.use)DL=await window.claude.use('downloads')}catch(e){}})();
+
+/* eventos */
+function reset(){RUN++;Object.assign(st,{spike:0,cont:false,n1Q:{},n1Breach:false,breachAt:-1,n3:newCtl(),n4:newCtl(),h1:[],h3:[],h4:[]});$('b-stress').setAttribute('aria-pressed','false');$('log').innerHTML='';log('Simulação reiniciada. Carga nominal de 300 ordens/s.','c-ok')}
+$('sel-anom').onchange=e=>{st.anom=e.target.value;log('Perfil selecionado: '+e.target.selectedOptions[0].text+'.','c-am');renderAtam()};
+$('rg-int').oninput=e=>{st.I=e.target.value/10;$('int-v').textContent='×'+st.I.toFixed(1).replace('.',',')};
+$('b-spike').onclick=()=>{st.spike=st.spikeLen;log(`Pico injetado (${$('sel-anom').selectedOptions[0].text.split(':')[0]}, ×${st.I.toFixed(1).replace('.',',')}).`,'c-er')};
+$('b-stress').onclick=e=>{st.cont=!st.cont;e.currentTarget.setAttribute('aria-pressed',st.cont);log(st.cont?'Estresse contínuo ligado.':'Estresse contínuo desligado.','c-am')};
+$('b-reset').onclick=reset;
+document.querySelectorAll('#p-n1 .tg').forEach(b=>b.onclick=()=>{const p=b.dataset.p;st.n1p[p]=!st.n1p[p];b.setAttribute('aria-pressed',st.n1p[p]);log(`N1/N2: ${p} ${st.n1p[p]?'ligado (+R$ '+COST1[p]+'/h)':'desligado'}.`,'c-am')});
+document.querySelectorAll('#n3-ops .tg').forEach(b=>b.onclick=()=>{const k=b.dataset.o,S=st.n3;if(S.pend.some(p=>p.k===k))return;const v=!S.on[k];S.pend.push({k,v,at:st.tick+6});log(`N3 · operador solicitou: ${OPS[k]} ${v?'ligar':'desligar'} (aplica em 3 s).`,'c-or')});
+document.querySelectorAll('.tab,.lv').forEach(b=>b.onclick=()=>setLeft(b.dataset.m));
+$('rg-thr').oninput=e=>{st.thr=+e.target.value;$('thr-v').textContent=st.thr;st.n4.scale=Math.min(st.n4.scale,st.thr/16)};
+$('rg-q').oninput=e=>{st.qmax=+e.target.value;$('q-v').textContent=st.qmax+' ordens'};
+setLeft('n1');$('log').innerHTML='';FULL.length=0;
+log('Malha N4 inicializada. Sistema em produção com 300 ordens/s.','c-ok');
+renderAtam();adas();step();setInterval(step,500);
+}
+</script>
+</body>
+</html>
