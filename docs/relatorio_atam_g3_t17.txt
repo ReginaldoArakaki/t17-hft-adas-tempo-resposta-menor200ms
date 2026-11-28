@@ -1,0 +1,23 @@
+RELATORIO PBL - TURMA T17 - CONTROLE DE QUALIDADE ARQUITETURAL
+================================================================
+Grupo: Grupo 03 (HFT · Risco Pré-Trade & Custódia)
+Tema: Tema A · Trading em Alta Frequência (HFT)
+SLA Critico: <= 200 ms | Foco: Segurança/CIA e Desempenho
+
+[SITE 1 - DIAGNOSTICO N1 ("So RF")]
+Carga Simulada: 100% | Legado Sincrono: Ativo
+Latencia Observada N1: 1502 ms
+Saturacao Threads: 100% (200/200)
+Classificacao ATAM N1: Riscos Nao Controlados em Desempenho, Disponibilidade e CIA
+
+[SITE 2 - REFATORACAO MATURIDADE N3/N4]
+Latencia Atual Refatorada: 37 ms
+Maturidade / Disponibilidade: N4 · 99,99%
+Taticas N3 Ativas: 4/4 | Taticas N4 Ativas: 3/3
+
+[CHECKLIST & NOTAS DO GRUPO]
+1. Cenarios SLA Formalizados: OK
+2. Debitos Arquiteturais Mapeados: OK
+3. Taticas N3 Validadas: OK
+4. Controle N4 e Matriz ATAM: OK
+Anotacoes: (Sem anotacoes registradas)

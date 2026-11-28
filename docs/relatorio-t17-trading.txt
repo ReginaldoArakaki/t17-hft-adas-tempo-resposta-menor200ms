@@ -1,0 +1,20 @@
+RELATÓRIO DE ANÁLISE ARQUITETURAL — TURMA T17
+Disciplina: Controle de Qualidade Arquitetural (Prof. Reginaldo Arakaki)
+Contexto Selecionado: Trading de Ativos em Alta Frequência (SLA <= 200 ms)
+Pico Máximo Observado N1 (Sem Controle): 1141 ms
+Pico Máximo Controlado N4 (Malha Fechada): 99 ms
+Nível de Maturidade Inspecionado: N1
+
+--- REFLEXÕES PBL DO GRUPO ---
+
+1. Por que sistemas desenvolvidos com foco exclusivo em Requisitos Funcionais ("Só RF" no nível N1) acumulam débitos arquiteturais críticos que só se manifestam em produção?
+Resposta do Grupo: (Não preenchida)
+
+2. Qual deve ser a postura profissional do Arquiteto de Software diante do Gerente de Projetos e dos desenvolvedores quando há pressão para entregar funcionalidades ignorando atributos de qualidade?
+Resposta do Grupo: (Não preenchida)
+
+3. Como a arquitetura N4 em Malha Fechada Cibernética permite que tecnologias inovadoras convivam com sistemas legados sem comprometer a janela estrita de SLA?
+Resposta do Grupo: (Não preenchida)
+
+4. De que forma a transição N1 ➔ N4 transforma a matriz de avaliação do ATAM e conecta os casos reais da Semana 08 à tomada de decisão arquitetural?
+Resposta do Grupo: (Não preenchida)

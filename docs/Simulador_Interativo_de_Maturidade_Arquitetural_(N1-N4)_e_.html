@@ -1,0 +1,2820 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="carbon">
+  <title>Turma T17 · Controle de Qualidade Arquitetural, Maturidade Arakaki &amp; ATAM</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* 1. Carbon tokens */
+      --background: #ffffff;
+      --surface-container-low: #f4f4f4;
+      --surface-container: #f4f4f4;
+      --surface-container-high: #e0e0e0;
+
+      --on-surface: #161616;
+      --on-surface-variant: #525252;
+
+      --outline: #8d8d8d;
+      --outline-variant: #e0e0e0;
+
+      --primary: #0f62fe;
+      --on-primary: #ffffff;
+      --primary-container: #d0e2ff;
+      --on-primary-container: #161616;
+      --secondary: #6f6f6f;
+      --tertiary: #198038;
+      --error: #da1e28;
+      --on-error: #ffffff;
+
+      --data-1: #0f62fe;
+      --data-2: #6929c4;
+      --data-3: #005d5d;
+      --data-4: #9f1853;
+      --data-context: #8d8d8d;
+
+      --font-headline: 'IBM Plex Sans', sans-serif;
+      --font-body: 'IBM Plex Sans', sans-serif;
+      --font-label: 'IBM Plex Mono', monospace;
+
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      --shadow-1: 0 2px 6px rgb(0 0 0 / 0.1);
+      --shadow-2: 0 4px 12px rgb(0 0 0 / 0.12);
+      --rule: 1px solid var(--outline-variant);
+      --field-rule: 1px solid var(--outline);
+      --indicator: 2px solid var(--primary);
+
+      /* 3. Shared tokens */
+      --positive: #198038;
+      --positive-container: #defbe6;
+      --warning: #7a4900;
+      --warning-container: #fcf4d6;
+      --error-container: #fff1f1;
+      --primary-hover: color-mix(in srgb, var(--primary), var(--on-surface) 25%);
+      --focus: #0f62fe;
+
+      /* Dashboard / Tool type scale */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.35rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xl);
+      padding: var(--space-lg);
+      max-width: 1280px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Carbon Typography */
+    .headline-display {
+      font-family: var(--font-headline);
+      font-weight: 300;
+      font-size: var(--display-size);
+      line-height: 1.15;
+      letter-spacing: 0;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .headline-display strong,
+    .headline-section strong {
+      font-weight: 600;
+    }
+
+    .headline-section {
+      font-family: var(--font-headline);
+      font-weight: 300;
+      font-size: var(--headline-size);
+      line-height: 1.2;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    .subhead {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      line-height: 1.3;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    .label-mono {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--on-surface-variant);
+      display: block;
+    }
+
+    .helper-text {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    .key-value {
+      font-family: var(--font-label);
+      font-weight: 300;
+      font-size: clamp(1.5rem, 1.25rem + 0.9vw, 2rem);
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+    }
+
+    .prose {
+      max-width: 68ch;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    /* Header & Global Navigation */
+    .masthead {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .masthead-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm) var(--space-lg);
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+    }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      height: 24px;
+      padding: 0 var(--space-sm);
+      border-radius: var(--rounded-full);
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      font-size: var(--label-size);
+      font-weight: 400;
+      white-space: nowrap;
+    }
+    .tag-neutral {
+      background-color: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .tag-positive {
+      background-color: var(--positive-container);
+      color: var(--positive);
+    }
+    .tag-warning {
+      background-color: var(--warning-container);
+      color: var(--warning);
+    }
+    .tag-error {
+      background-color: var(--error-container);
+      color: var(--error);
+    }
+
+    /* Section Jump Nav (Carbon Tabs over baseline) */
+    .nav-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: var(--space-md);
+      border-bottom: var(--rule);
+    }
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      margin-bottom: -1px;
+    }
+    .nav-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      text-decoration: none;
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+      font-weight: 400;
+      border-bottom: 2px solid transparent;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .nav-tab:hover {
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+    }
+    .nav-tab.is-active {
+      color: var(--on-surface);
+      font-weight: 600;
+      border-bottom: var(--indicator);
+    }
+
+    .context-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-xs) 0;
+    }
+
+    /* Carbon Flat Layers */
+    .layer {
+      background-color: var(--surface-container);
+      border-radius: 0;
+      padding: var(--space-md);
+    }
+    .layer-lg {
+      background-color: var(--surface-container);
+      border-radius: 0;
+      padding: var(--space-lg);
+    }
+    .layer .layer,
+    .layer-lg .layer {
+      background-color: var(--surface-container-high);
+    }
+    .layer-white {
+      background-color: var(--background);
+      border: var(--rule);
+      border-radius: 0;
+      padding: var(--space-md);
+    }
+
+    .key-tile {
+      border-bottom: var(--indicator);
+    }
+
+    .section-block {
+      display: grid;
+      gap: var(--space-lg);
+      padding-top: var(--space-md);
+    }
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--space-md);
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+    }
+
+    /* Grids */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .two-col-asymmetric {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .two-col-workbench {
+      display: grid;
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .two-col-equal {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .group-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .maturity-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+
+    /* Interactive Group Card */
+    .group-card {
+      background-color: var(--surface-container);
+      border: 0;
+      border-bottom: 2px solid transparent;
+      padding: var(--space-md);
+      text-align: left;
+      cursor: pointer;
+      display: grid;
+      gap: var(--space-xs);
+      align-content: start;
+      min-height: 44px;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .group-card:hover {
+      background-color: var(--surface-container-high);
+    }
+    .group-card.is-active {
+      background-color: var(--surface-container);
+      border-bottom: var(--indicator);
+    }
+    .group-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    /* Buttons (Carbon: square corners, left-aligned label, extra right space) */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg) var(--space-sm) var(--space-md);
+      border-radius: 0;
+      border: 1px solid transparent;
+      cursor: pointer;
+      font-weight: 400;
+      font-size: 0.875rem;
+      text-align: left;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .btn-compact {
+      min-height: 40px;
+      padding: var(--space-xs) var(--space-md);
+    }
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+    }
+    .btn-secondary {
+      background-color: transparent;
+      border: 1px solid var(--primary);
+      color: var(--primary);
+    }
+    .btn-secondary:hover {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .btn-ghost {
+      background-color: transparent;
+      color: var(--primary);
+      padding-left: var(--space-sm);
+      padding-right: var(--space-sm);
+    }
+    .btn-ghost:hover {
+      background-color: var(--surface-container);
+    }
+    .btn-preset {
+      background-color: var(--background);
+      border: var(--rule);
+      color: var(--on-surface);
+      min-height: 40px;
+      padding: var(--space-xs) var(--space-md);
+    }
+    .btn-preset:hover {
+      background-color: var(--surface-container-high);
+    }
+    .btn-preset.is-active {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      border-bottom: var(--indicator);
+      font-weight: 600;
+    }
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Form Controls */
+    .control-group {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .control-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+    .field-input,
+    .field-select,
+    .field-textarea {
+      width: 100%;
+      background-color: var(--background);
+      border: 0;
+      border-bottom: var(--field-rule);
+      border-radius: var(--rounded);
+      padding: 0 var(--space-md);
+      height: 40px;
+      color: var(--on-surface);
+      font-size: 0.9375rem;
+    }
+    .field-select {
+      padding-right: var(--space-xl);
+      cursor: pointer;
+    }
+    .field-textarea {
+      height: auto;
+      min-height: 96px;
+      padding: var(--space-sm) var(--space-md);
+      resize: vertical;
+    }
+    .field-input-number {
+      width: 96px;
+      font-family: var(--font-label);
+      text-align: right;
+    }
+    .slider-wrap {
+      flex: 1 1 180px;
+      display: grid;
+      gap: var(--space-xs);
+    }
+    input[type="range"] {
+      width: 100%;
+      height: 40px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      margin: 0;
+    }
+
+    /* Checkboxes / Tactic Toggles */
+    .tactic-list {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .tactic-item {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      padding: var(--space-sm);
+      background-color: var(--background);
+      border: var(--rule);
+      cursor: pointer;
+      min-height: 44px;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .tactic-item:hover {
+      background-color: var(--surface-container-high);
+    }
+    .tactic-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .tactic-meta {
+      display: grid;
+      gap: 2px;
+      flex: 1;
+    }
+    .tactic-title {
+      font-weight: 600;
+      font-size: 0.875rem;
+      color: var(--on-surface);
+    }
+    .tactic-desc {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Notifications (Carbon: gray 10 strip with 3px left state bar) */
+    .notice {
+      background-color: var(--surface-container);
+      border-left: 3px solid var(--primary);
+      padding: var(--space-md);
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+    }
+    .notice-error {
+      border-left-color: var(--error);
+    }
+    .notice-positive {
+      border-left-color: var(--positive);
+    }
+    .notice-warning {
+      border-left-color: var(--warning);
+    }
+    .notice-icon {
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .notice-icon-primary { color: var(--primary); }
+    .notice-icon-error { color: var(--error); }
+    .notice-icon-positive { color: var(--positive); }
+    .notice-icon-warning { color: var(--warning); }
+
+    /* Tables (Carbon: zebra rows, gray 20 header, mono uppercase, right-aligned nums) */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border-top: var(--rule);
+    }
+    table.carbon-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+      text-align: left;
+    }
+    .carbon-table thead th {
+      background-color: var(--surface-container-high);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--rule);
+      white-space: nowrap;
+    }
+    .carbon-table tbody tr {
+      border-bottom: var(--rule);
+      background-color: var(--background);
+    }
+    .carbon-table tbody tr:nth-child(even) {
+      background-color: var(--surface-container);
+    }
+    .carbon-table td {
+      padding: var(--space-sm) var(--space-md);
+      vertical-align: top;
+      color: var(--on-surface);
+    }
+    .num-col {
+      text-align: right;
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* Status Badges inside tables & KPIs */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: 2px var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      white-space: nowrap;
+    }
+    .status-error {
+      background-color: var(--error-container);
+      color: var(--error);
+    }
+    .status-warning {
+      background-color: var(--warning-container);
+      color: var(--warning);
+    }
+    .status-positive {
+      background-color: var(--positive-container);
+      color: var(--positive);
+    }
+    .status-info {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    /* Charts */
+    .chart-box {
+      background-color: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .chart-canvas-wrap {
+      position: relative;
+      width: 100%;
+      min-height: 280px;
+      height: 280px;
+    }
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      align-items: center;
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .legend-swatch {
+      width: 12px;
+      height: 12px;
+      display: inline-block;
+    }
+    .swatch-data-1 { background-color: var(--data-1); }
+    .swatch-data-2 { background-color: var(--data-2); }
+    .swatch-data-3 { background-color: var(--data-3); }
+    .swatch-error { background-color: var(--error); }
+    .swatch-positive { background-color: var(--positive); }
+    .swatch-context { background-color: var(--data-context); }
+
+    /* SVG Pipeline Container */
+    .schematic-box {
+      background-color: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .schematic-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Progress Meters */
+    .meter-track {
+      width: 100%;
+      height: 8px;
+      background-color: var(--surface-container-high);
+      overflow: hidden;
+    }
+    .meter-fill {
+      height: 100%;
+      background-color: var(--primary);
+      transition: transform var(--dur-short) var(--ease-out);
+      transform-origin: left center;
+    }
+    .meter-fill-error { background-color: var(--error); }
+    .meter-fill-positive { background-color: var(--positive); }
+    .meter-fill-warning { background-color: var(--warning); }
+
+    /* PBL Reflection Cards */
+    .pbl-qa-grid {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .qa-card {
+      background-color: var(--surface-container);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-sm);
+      border-left: 2px solid var(--primary);
+    }
+    .qa-index {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--primary);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+    .qa-evidence {
+      background-color: var(--background);
+      border: var(--rule);
+      padding: var(--space-sm) var(--space-md);
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* List hairline divider */
+    .hairline-list > * + * {
+      border-top: var(--rule);
+      padding-top: var(--space-sm);
+    }
+    .hairline-list {
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    /* Footer / Sources */
+    .doc-footer {
+      border-top: var(--rule);
+      padding-top: var(--space-lg);
+      padding-bottom: var(--space-xl);
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    /* Container Queries for component adaptation */
+    .card-wrapper { container-type: inline-size; }
+    @container (max-width: 440px) {
+      .compact-stack { grid-template-columns: 1fr; }
+    }
+
+    /* Mobile Breakpoint */
+    @media (max-width: 860px) {
+      .two-col-asymmetric,
+      .two-col-workbench {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-lg);
+      }
+      .chart-canvas-wrap {
+        min-height: 240px;
+        height: 240px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+
+    <!-- MASTHEAD -->
+    <header class="masthead">
+      <div class="masthead-meta">
+        <span class="label-mono">TURMA T17 · PBL ARQUITETURA DE SOFTWARE</span>
+        <span class="label-mono">SEMANA 08 · PROF. REGINALDO ARAKAKI · ASSIST. BRENO SANTANA</span>
+        <span class="tag">Controle de Qualidade Arquitetural</span>
+      </div>
+
+      <h1 class="headline-display">
+        Controle de Qualidade Arquitetural, <strong>Modelo de Maturidade Arakaki (N1–N4) &amp; Método ATAM</strong>
+      </h1>
+
+      <p class="prose">
+        Bancada interativa de diagnóstico e refatoração arquitetural para os cinco grupos da Turma T17. Analise como o código N1 (“Só RF”) acumula débitos arquiteturais que rompem janelas críticas de SLA, e valide como táticas de Malha Aberta (N3) e Malha Fechada (N4) convertem Riscos Não Controlados em Riscos Controlados e Não-Riscos na matriz ATAM — garantindo convivência segura entre tecnologias inovadoras e sistemas legados.
+      </p>
+
+      <nav class="nav-bar" aria-label="Navegação principal do laboratório">
+        <div class="nav-tabs">
+          <a href="#visao-geral" class="nav-tab is-active" onclick="setActiveNav(this)">1. Visão Geral &amp; Grupos T17</a>
+          <a href="#simulador-n1" class="nav-tab" onclick="setActiveNav(this)">2. Site 1: Simulador N1 &amp; ATAM</a>
+          <a href="#estudio-n3-n4" class="nav-tab" onclick="setActiveNav(this)">3. Site 2: Estúdio N3/N4 &amp; Resiliência</a>
+          <a href="#reflexao-pbl" class="nav-tab" onclick="setActiveNav(this)">4. Reflexão PBL &amp; Perguntas Desafio</a>
+        </div>
+        <div class="context-strip">
+          <span class="label-mono">Contexto Ativo:</span>
+          <span id="global-context-tag" class="tag">Grupo 1 · Tema A (HFT ≤ 200 ms)</span>
+        </div>
+      </nav>
+    </header>
+
+    <!-- SECTION 1: VISÃO GERAL & DIVISÃO DE TEMAS -->
+    <section id="visao-geral" class="section-block">
+      <div class="section-head">
+        <div>
+          <span class="label-mono">Seção 01 · Enquadramento T17 &amp; Escala de Maturidade</span>
+          <h2 class="headline-section">Divisão dos Grupos (G1–G5) e <strong>Modelo de Maturidade Arakaki (N1 a N4)</strong></h2>
+        </div>
+        <span class="label-mono">Questão-guia: Convivência de tecnologias inovadoras com legadas</span>
+      </div>
+
+      <!-- Theme Summary Split -->
+      <div class="two-col-equal">
+        <div class="layer-lg">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-sm); margin-bottom:var(--space-sm);">
+            <span class="label-mono">Tema A · Grupos 1, 2 e 3</span>
+            <span class="tag">SLA Crítico ≤ 200 ms</span>
+          </div>
+          <h3 class="subhead">Trading de Ativos em Alta Frequência (HFT)</h3>
+          <p class="helper-text" style="margin-top:var(--space-xs);">
+            Execução de ordens algorítmicas, verificação de risco pré-trade e integração com livro de ofertas legado. Acima de 200 ms ocorrem <em>slippage</em> financeiro, perda de arbitragem e exposição a rajadas de ordens espúrias.
+          </p>
+          <div style="display:flex; flex-wrap:wrap; gap:var(--space-xs); margin-top:var(--space-md);">
+            <span class="tag tag-neutral">Foco: Desempenho (Latência p99)</span>
+            <span class="tag tag-neutral">Foco: Segurança / Tríade CIA</span>
+          </div>
+        </div>
+
+        <div class="layer-lg">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-sm); margin-bottom:var(--space-sm);">
+            <span class="label-mono">Tema B · Grupos 4 e 5</span>
+            <span class="tag">SLA Crítico ≤ 350 ms</span>
+          </div>
+          <h3 class="subhead">Controle Automatizado de Veículos Inteligentes (ADAS)</h3>
+          <p class="helper-text" style="margin-top:var(--space-xs);">
+            Fusão sensorial (LiDAR/Radar/Câmera), cálculo de trajetória e acionamento de frenagem autônoma de emergência (AEB). Acima de 350 ms o veículo percorre metros extras críticos, resultando em falha de frenagem e colisão.
+          </p>
+          <div style="display:flex; flex-wrap:wrap; gap:var(--space-xs); margin-top:var(--space-md);">
+            <span class="tag tag-neutral">Foco: Disponibilidade (Failover)</span>
+            <span class="tag tag-neutral">Foco: Desempenho Determinístico</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Group Selector -->
+      <div class="control-group">
+        <span class="label-mono">Selecione o Grupo da Turma T17 para sincronizar o Simulador (Site 1), o Estúdio (Site 2) e o Registro PBL:</span>
+        <div class="group-grid" id="group-selector-grid">
+          <button type="button" class="group-card is-active" data-group="G1" onclick="selectGroup('G1')">
+            <div class="group-card-head">
+              <span class="label-mono">Grupo 01 · Tema A</span>
+              <span class="tag">≤ 200 ms</span>
+            </div>
+            <strong class="subhead">HFT · Roteamento de Ordens</strong>
+            <span class="helper-text">Desempenho &amp; Segurança/CIA no núcleo de matching.</span>
+          </button>
+
+          <button type="button" class="group-card" data-group="G2" onclick="selectGroup('G2')">
+            <div class="group-card-head">
+              <span class="label-mono">Grupo 02 · Tema A</span>
+              <span class="tag">≤ 200 ms</span>
+            </div>
+            <strong class="subhead">HFT · Gateway FIX &amp; Sessões</strong>
+            <span class="helper-text">Controle de rajadas e integridade de protocolo.</span>
+          </button>
+
+          <button type="button" class="group-card" data-group="G3" onclick="selectGroup('G3')">
+            <div class="group-card-head">
+              <span class="label-mono">Grupo 03 · Tema A</span>
+              <span class="tag">≤ 200 ms</span>
+            </div>
+            <strong class="subhead">HFT · Risco Pré-Trade &amp; Legado</strong>
+            <span class="helper-text">Convivência de microsserviço novo com custódia antiga.</span>
+          </button>
+
+          <button type="button" class="group-card" data-group="G4" onclick="selectGroup('G4')">
+            <div class="group-card-head">
+              <span class="label-mono">Grupo 04 · Tema B</span>
+              <span class="tag tag-neutral">≤ 350 ms</span>
+            </div>
+            <strong class="subhead">ADAS · Fusão Sensorial</strong>
+            <span class="helper-text">Disponibilidade contínua e inferência em tempo real.</span>
+          </button>
+
+          <button type="button" class="group-card" data-group="G5" onclick="selectGroup('G5')">
+            <div class="group-card-head">
+              <span class="label-mono">Grupo 05 · Tema B</span>
+              <span class="tag tag-neutral">≤ 350 ms</span>
+            </div>
+            <strong class="subhead">ADAS · Frenagem Autônoma (AEB)</strong>
+            <span class="helper-text">Tolerância a falhas no barramento e atuação crítica.</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Arakaki Maturity Model N1 -> N4 -->
+      <div class="layer">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--space-sm); margin-bottom:var(--space-md);">
+          <span class="label-mono">Escala de Integração Arquitetural por Maturidade (Modelo Arakaki)</span>
+          <span class="helper-text">Evolução do controle de atributos não funcionais e convivência tecnológico-legado</span>
+        </div>
+        <div class="maturity-grid">
+          <div class="layer-white" style="border-top: 3px solid var(--error);">
+            <span class="label-mono" style="color:var(--error);">Nível N1 · “Só RF”</span>
+            <strong class="subhead" style="display:block; margin: var(--space-xs) 0;">Programação sem Controle</strong>
+            <p class="helper-text">Foco exclusivo em Requisitos Funcionais. Chamadas síncronas acopladas ao legado, sem isolamento, sem timeouts e com débito arquitetural oculto. Riscos Não Controlados no ATAM.</p>
+          </div>
+          <div class="layer-white" style="border-top: 3px solid var(--warning);">
+            <span class="label-mono" style="color:var(--warning);">Nível N2 · Estruturado Local</span>
+            <strong class="subhead" style="display:block; margin: var(--space-xs) 0;">Controle Básico / Modular</strong>
+            <p class="helper-text">Padrões de codificação, logs locais e modularização básica (MVC/camadas). Reduz dívida de código, mas ainda sofre bloqueio em rajadas de concorrência e falhas em cascata.</p>
+          </div>
+          <div class="layer-white" style="border-top: 3px solid var(--primary);">
+            <span class="label-mono" style="color:var(--primary);">Nível N3 · Malha Aberta</span>
+            <strong class="subhead" style="display:block; margin: var(--space-xs) 0;">Desacoplamento &amp; Resiliência</strong>
+            <p class="helper-text">Mensageria assíncrona, Circuit Breaker, Cache/Strangler Fig e Observabilidade. Isola o legado e converte Riscos Não Controlados em Riscos Controlados.</p>
+          </div>
+          <div class="layer-white" style="border-top: 3px solid var(--positive);">
+            <span class="label-mono" style="color:var(--positive);">Nível N4 · Malha Fechada</span>
+            <strong class="subhead" style="display:block; margin: var(--space-xs) 0;">Auto-Regulação &amp; Controle Cyber</strong>
+            <p class="helper-text">Autoscale preditivo por telemetria, Failover ativo/passivo multi-zona e controle cyber adaptativo. Estabiliza p99 bem abaixo do SLA e consolida Não-Riscos no ATAM.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: SITE 1 - SIMULADOR DE DÉBITOS TÉCNICOS & DIAGNÓSTICO ATAM (N1) -->
+    <section id="simulador-n1" class="section-block">
+      <div class="section-head">
+        <div>
+          <span class="label-mono">Seção 02 · Site 1 — Diagnóstico de Produção N1</span>
+          <h2 class="headline-section">Simulador de <strong>Débitos Técnicos &amp; Diagnóstico ATAM (Código N1 — “Só RF”)</strong></h2>
+        </div>
+        <span id="n1-tema-label" class="label-mono">Alvo: Tema A (HFT) · SLA ≤ 200 ms</span>
+      </div>
+
+      <!-- Alert Banner dynamically updated -->
+      <div id="n1-alert-banner" class="notice notice-error">
+        <i data-lucide="alert-octagon" class="notice-icon notice-icon-error" aria-hidden="true"></i>
+        <div>
+          <strong id="n1-alert-title" style="display:block;">Estouro Crítico de SLA em Produção (N1 Síncrono)</strong>
+          <span id="n1-alert-desc" class="helper-text">Sob carga de 85%, o código N1 atinge ~1.200 ms (6,0× acima do limite de 200 ms), causando saturação do pool de threads e perda de integridade/janela de ordens.</span>
+        </div>
+      </div>
+
+      <div class="two-col-workbench">
+        <!-- Left Controls Panel -->
+        <div class="layer" style="display:grid; gap:var(--space-md);">
+          <div>
+            <span class="label-mono">Controles de Estresse N1</span>
+            <h3 class="subhead" style="margin-top:var(--space-xs);">Parâmetros de Carga &amp; Acoplamento</h3>
+          </div>
+
+          <div class="control-group">
+            <label for="n1-group-select" class="label-mono">Grupo / Cenário Ativo</label>
+            <select id="n1-group-select" class="field-select" onchange="selectGroup(this.value)">
+              <option value="G1">Grupo 1 — Tema A: HFT Roteamento (SLA ≤ 200 ms)</option>
+              <option value="G2">Grupo 2 — Tema A: HFT Gateway FIX (SLA ≤ 200 ms)</option>
+              <option value="G3">Grupo 3 — Tema A: HFT Risco &amp; Legado (SLA ≤ 200 ms)</option>
+              <option value="G4">Grupo 4 — Tema B: ADAS Fusão Sensorial (SLA ≤ 350 ms)</option>
+              <option value="G5">Grupo 5 — Tema B: ADAS Frenagem AEB (SLA ≤ 350 ms)</option>
+            </select>
+          </div>
+
+          <div class="control-group">
+            <div class="control-row">
+              <div class="slider-wrap">
+                <label for="slider-load" class="label-mono">Intensidade de Carga em Produção (%)</label>
+                <input type="range" id="slider-load" min="15" max="100" step="5" value="85" oninput="syncLoadFromSlider(this.value)">
+              </div>
+              <div>
+                <label for="input-load" class="label-mono">Carga (%)</label>
+                <input type="number" id="input-load" class="field-input field-input-number" min="15" max="100" step="5" value="85" oninput="syncLoadFromNumber(this.value)">
+              </div>
+            </div>
+            <p class="helper-text">85% reproduz o estresse típico de produção N1 (~1.200 ms no HFT; ~750 ms no ADAS).</p>
+          </div>
+
+          <div class="control-group">
+            <span class="label-mono">Perfis de Rajada / Incidentes Referência</span>
+            <div class="btn-row">
+              <button type="button" class="btn btn-preset" onclick="applyLoadPreset(25)">Nominal (25%)</button>
+              <button type="button" class="btn btn-preset" onclick="applyLoadPreset(60)">Pico (60%)</button>
+              <button type="button" class="btn btn-preset is-active" id="btn-preset-85" onclick="applyLoadPreset(85)">Estresse N1 (85%)</button>
+              <button type="button" class="btn btn-preset" onclick="applyLoadPreset(100)">Rajada DDoS / Pix (100%)</button>
+            </div>
+          </div>
+
+          <label class="tactic-item" for="chk-legacy-coupling">
+            <input type="checkbox" id="chk-legacy-coupling" checked onchange="toggleLegacyCoupling(this.checked)">
+            <span class="tactic-meta">
+              <span class="tactic-title">Chamada Síncrona Bloqueante ao Legado</span>
+              <span class="tactic-desc">Sem fila nem timeout: cada requisição trava uma thread aguardando resposta do banco/barramento antigo.</span>
+            </span>
+          </label>
+
+          <div class="btn-row">
+            <button type="button" id="btn-run-burst" class="btn btn-primary" onclick="runN1StressBurst()">
+              <span>Simular Rajada em Tempo Real</span>
+              <i data-lucide="play" style="width:16px;height:16px;" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="btn btn-secondary btn-compact" onclick="applyLoadPreset(85)">
+              <span>Restaurar Padrão N1</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Right Telemetry & Pipeline Panel -->
+        <div style="display:grid; gap:var(--space-md);">
+          <!-- KPIs -->
+          <div class="kpi-grid">
+            <div class="layer key-tile">
+              <span class="label-mono">Latência Observada N1 (p99)</span>
+              <div id="n1-kpi-latency" class="key-value" style="color:var(--error);">1.200 ms</div>
+              <span id="n1-kpi-sla-ratio" class="helper-text">6,00× acima do SLA de 200 ms</span>
+            </div>
+
+            <div class="layer">
+              <span class="label-mono">Saturação de Concorrência</span>
+              <div id="n1-kpi-threads" class="key-value">94%</div>
+              <div class="meter-track" style="margin-top:var(--space-xs);">
+                <div id="n1-threads-meter" class="meter-fill meter-fill-error" style="transform:scaleX(0.94);"></div>
+              </div>
+              <span id="n1-kpi-threads-detail" class="helper-text" style="margin-top:var(--space-xs); display:block;">188 / 200 threads bloqueadas</span>
+            </div>
+
+            <div class="layer">
+              <span class="label-mono" id="n1-kpi-impact-label">Consequência Operacional</span>
+              <div id="n1-kpi-impact-val" class="key-value" style="font-size:1.25rem; color:var(--error); margin-top:var(--space-xs);">Timeout &amp; Slippage</div>
+              <span id="n1-kpi-drops" class="helper-text" style="margin-top:var(--space-xs); display:block;">28% de ordens rejeitadas / expiradas</span>
+            </div>
+          </div>
+
+          <!-- Synchronous Bottleneck Schematic (SVG) -->
+          <div class="schematic-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--space-sm);">
+              <span class="label-mono">Fluxo Síncrono Bloqueante N1 (Cadeia de Contenção)</span>
+              <span id="n1-svg-status-tag" class="status-badge status-error">Gargalo Crítico Ativo</span>
+            </div>
+            <svg class="schematic-svg" viewBox="0 0 760 150" role="img" aria-label="Diagrama esquemático do fluxo síncrono N1 com contenção de threads e acoplamento legado">
+              <rect x="8" y="25" width="130" height="84" fill="var(--surface-container)" stroke="var(--outline-variant)" stroke-width="1"/>
+              <text x="18" y="47" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--on-surface-variant)">ENTRADA</text>
+              <text id="svg-n1-in-title" x="18" y="68" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="var(--on-surface)">Ordens HFT</text>
+              <text id="svg-n1-in-rate" x="18" y="92" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--primary)">850 req/s</text>
+
+              <line x1="138" y1="67" x2="188" y2="67" stroke="var(--on-surface)" stroke-width="2"/>
+              <polygon points="188,62 198,67 188,72" fill="var(--on-surface)"/>
+
+              <rect id="svg-n1-pool-box" x="198" y="20" width="170" height="94" fill="var(--error-container)" stroke="var(--error)" stroke-width="2"/>
+              <text x="208" y="42" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--error)">POOL SÍNCRONO N1</text>
+              <text x="208" y="63" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="var(--on-surface)">Monólito “Só RF”</text>
+              <text id="svg-n1-pool-stat" x="208" y="84" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--error)">Threads: 188/200</text>
+              <text x="208" y="102" font-family="IBM Plex Sans, sans-serif" font-size="10" fill="var(--on-surface-variant)">Sem Circuit Breaker / Fila</text>
+
+              <line x1="368" y1="67" x2="418" y2="67" stroke="var(--error)" stroke-width="2" stroke-dasharray="4 3"/>
+              <polygon points="418,62 428,67 418,72" fill="var(--error)"/>
+
+              <rect x="428" y="25" width="150" height="84" fill="var(--surface-container-high)" stroke="var(--outline)" stroke-width="1"/>
+              <text x="438" y="47" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--on-surface-variant)">LEGADO / I/O</text>
+              <text id="svg-n1-legacy-title" x="438" y="68" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="var(--on-surface)">Banco &amp; Lock Global</text>
+              <text id="svg-n1-legacy-wait" x="438" y="92" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--error)">Espera: +890 ms</text>
+
+              <line x1="578" y1="67" x2="616" y2="67" stroke="var(--error)" stroke-width="2"/>
+              <polygon points="616,62 626,67 616,72" fill="var(--error)"/>
+
+              <rect id="svg-n1-out-box" x="626" y="25" width="126" height="84" fill="var(--error-container)" stroke="var(--error)" stroke-width="2"/>
+              <text x="636" y="47" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--error)">SAÍDA SLA</text>
+              <text id="svg-n1-out-ms" x="636" y="70" font-family="IBM Plex Mono, monospace" font-size="16" font-weight="600" fill="var(--error)">1.200 ms</text>
+              <text id="svg-n1-out-verdict" x="636" y="94" font-family="IBM Plex Sans, sans-serif" font-size="11" font-weight="600" fill="var(--error)">VIOLAÇÃO</text>
+
+              <text x="8" y="138" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--on-surface-variant)">DÉBITO ARQUITETURAL: Acoplamento temporal direto + ausência de backpressure propaga latência em cascata.</text>
+            </svg>
+          </div>
+
+          <!-- Chart.js N1 Stress Curve -->
+          <div class="chart-box">
+            <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:var(--space-sm);">
+              <div>
+                <h3 class="subhead">Curva de Latência N1 sob Estresse de Produção (12 Ciclos)</h3>
+                <span class="label-mono">Unidade: Milissegundos (ms) · Linha tracejada = Teto SLA</span>
+              </div>
+              <div class="chart-legend">
+                <span class="legend-item"><span class="legend-swatch swatch-error"></span> Latência N1 (“Só RF”)</span>
+                <span class="legend-item"><span class="legend-swatch swatch-data-1"></span> Limite SLA Crítico</span>
+              </div>
+            </div>
+            <div class="chart-canvas-wrap">
+              <canvas id="chart-n1-stress"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Automatic ATAM Report for N1 -->
+      <div class="layer-lg" style="display:grid; gap:var(--space-md);">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--space-sm);">
+          <div>
+            <span class="label-mono">Diagnóstico Automático ATAM · Estágio N1 (Programação sem Controle)</span>
+            <h3 class="subhead" style="margin-top:var(--space-xs);" id="atam-n1-heading">Matriz de Riscos Não Controlados — Tema A (HFT)</h3>
+          </div>
+          <span class="status-badge status-error">Aprovação Bloqueada · Riscos Não Controlados</span>
+        </div>
+
+        <div class="table-wrap">
+          <table class="carbon-table">
+            <thead>
+              <tr>
+                <th>Atributo ATAM</th>
+                <th>Cenário de Qualidade (Estímulo &amp; Ambiente)</th>
+                <th>Ponto de Sensibilidade / Tradeoff</th>
+                <th>Débito Arquitetural (N1)</th>
+                <th>Classificação ATAM (N1)</th>
+              </tr>
+            </thead>
+            <tbody id="atam-n1-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: SITE 2 - ESTÚDIO DE REFATORAÇÃO, MATURIDADE & RESILIÊNCIA (N3/N4) -->
+    <section id="estudio-n3-n4" class="section-block">
+      <div class="section-head">
+        <div>
+          <span class="label-mono">Seção 03 · Site 2 — Refatoração &amp; Re-avaliação ATAM</span>
+          <h2 class="headline-section">Estúdio de <strong>Refatoração, Maturidade (N3/N4) &amp; Resiliência</strong></h2>
+        </div>
+        <span id="n4-tema-label" class="label-mono">Comparativo em Tempo Real: N1 vs N3/N4</span>
+      </div>
+
+      <div class="two-col-workbench">
+        <!-- Left Tactic Selector -->
+        <div class="layer" style="display:grid; gap:var(--space-md);">
+          <div>
+            <span class="label-mono">Configuração de Táticas Arquiteturais</span>
+            <h3 class="subhead" style="margin-top:var(--space-xs);">Seleção Malha Aberta (N3) &amp; Malha Fechada (N4)</h3>
+          </div>
+
+          <div class="control-group">
+            <span class="label-mono">Perfis Rápidos de Maturidade</span>
+            <div class="btn-row">
+              <button type="button" class="btn btn-preset" id="preset-mat-n1" onclick="applyMaturityPreset('N1')">N1 (Baseline)</button>
+              <button type="button" class="btn btn-preset" id="preset-mat-n3" onclick="applyMaturityPreset('N3')">N3 (Malha Aberta)</button>
+              <button type="button" class="btn btn-preset is-active" id="preset-mat-n4" onclick="applyMaturityPreset('N4')">N4 (Malha Fechada)</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <span class="label-mono" style="color:var(--primary);">Táticas N3 · Malha Aberta (Desacoplamento &amp; Resiliência)</span>
+            <div class="tactic-list">
+              <label class="tactic-item" for="tac-async">
+                <input type="checkbox" id="tac-async" checked onchange="recalculateRefactored()">
+                <span class="tactic-meta">
+                  <span class="tactic-title">Mensageria Assíncrona &amp; Backpressure</span>
+                  <span class="tactic-desc">Desacopla ingestão e persistência em filas/streams particionados (reduz espera de I/O).</span>
+                </span>
+              </label>
+
+              <label class="tactic-item" for="tac-cb">
+                <input type="checkbox" id="tac-cb" checked onchange="recalculateRefactored()">
+                <span class="tactic-meta">
+                  <span class="tactic-title">Circuit Breaker, Bulkhead &amp; Timeouts</span>
+                  <span class="tactic-desc">Contém falhas do legado e impede exaustão do pool de threads em cascata.</span>
+                </span>
+              </label>
+
+              <label class="tactic-item" for="tac-obs">
+                <input type="checkbox" id="tac-obs" checked onchange="recalculateRefactored()">
+                <span class="tactic-meta">
+                  <span class="tactic-title">Observabilidade Distribuída (p99 &amp; Tracing)</span>
+                  <span class="tactic-desc">Telemetria contínua por trecho crítico para detecção imediata de degradação.</span>
+                </span>
+              </label>
+
+              <label class="tactic-item" for="tac-strangler">
+                <input type="checkbox" id="tac-strangler" checked onchange="recalculateRefactored()">
+                <span class="tactic-meta">
+                  <span class="tactic-title">Cache em Memória &amp; Strangler Fig (Legado)</span>
+                  <span class="tactic-desc">Viabiliza convivência de tecnologias inovadoras com módulos antigos sem lock global.</span>
+                </span>
+              </label>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <span class="label-mono" style="color:var(--positive);">Táticas N4 · Malha Fechada (Controle Autônomo)</span>
+            <div class="tactic-list">
+              <label class="tactic-item" for="tac-autoscale">
+                <input type="checkbox" id="tac-autoscale" checked onchange="recalculateRefactored()">
+                <span class="tactic-meta">
+                  <span class="tactic-title">Autoscale Preditivo (Retroalimentado)</span>
+                  <span class="tactic-desc">Provisiona capacidade antes da rajada usando séries temporais e sinais de fila.</span>
+                </span>
+              </label>
+
+              <label class="tactic-item" for="tac-failover">
+                <input type="checkbox" id="tac-failover" checked onchange="recalculateRefactored()">
+                <span class="tactic-meta">
+                  <span class="tactic-title">Failover Ativo/Passivo &amp; Redundância</span>
+                  <span class="tactic-desc">Comutação automática sub-segundo sem perda de estado ou interrupção de frenagem/ordem.</span>
+                </span>
+              </label>
+
+              <label class="tactic-item" for="tac-cyber">
+                <input type="checkbox" id="tac-cyber" checked onchange="recalculateRefactored()">
+                <span class="tactic-meta">
+                  <span class="tactic-title">Controle Cyber Adaptativo (mTLS &amp; Rate-Limit)</span>
+                  <span class="tactic-desc">Bloqueia rajadas anômalas (tipo Pix R$ 0,01) e garante integridade HMAC/Zero-Trust.</span>
+                </span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Comparative Dashboard -->
+        <div style="display:grid; gap:var(--space-md);">
+          <!-- Comparative KPI Strip -->
+          <div class="kpi-grid">
+            <div class="layer key-tile">
+              <span class="label-mono">Latência Atual Refatorada</span>
+              <div id="n4-kpi-latency" class="key-value" style="color:var(--positive);">35 ms</div>
+              <span id="n4-kpi-gain" class="helper-text">Redução de 97,1% frente a 1.200 ms (N1)</span>
+            </div>
+
+            <div class="layer">
+              <span class="label-mono">Folga na Janela de SLA</span>
+              <div id="n4-kpi-margin" class="key-value">165 ms</div>
+              <div class="meter-track" style="margin-top:var(--space-xs);">
+                <div id="n4-sla-meter" class="meter-fill meter-fill-positive" style="transform:scaleX(0.18);"></div>
+              </div>
+              <span id="n4-kpi-sla-status" class="helper-text" style="margin-top:var(--space-xs); display:block;">Dentro do teto ≤ 200 ms</span>
+            </div>
+
+            <div class="layer">
+              <span class="label-mono">Disponibilidade &amp; Maturidade</span>
+              <div id="n4-kpi-maturity" class="key-value" style="font-size:1.35rem; margin-top:var(--space-xs);">N4 · 99,99%</div>
+              <span id="n4-kpi-safety" class="helper-text" style="margin-top:var(--space-xs); display:block;">Malha Fechada · Integridade CIA protegida</span>
+            </div>
+          </div>
+
+          <!-- Dynamic Status Notice -->
+          <div id="n4-status-notice" class="notice notice-positive">
+            <i data-lucide="shield-check" class="notice-icon notice-icon-positive" aria-hidden="true"></i>
+            <div>
+              <strong id="n4-notice-title" style="display:block;">Conformidade Plena N4: SLA Cumprido com Margem Determinística</strong>
+              <span id="n4-notice-desc" class="helper-text">Todas as táticas de Malha Aberta e Malha Fechada estão ativas. A convivência entre o motor de alta frequência e o legado ocorre sob isolamento assíncrono e controle cyber.</span>
+            </div>
+          </div>
+
+          <!-- Charts Row -->
+          <div class="two-col-equal">
+            <div class="chart-box">
+              <div>
+                <h3 class="subhead">Comparativo N1 vs N3 vs Configuração Atual</h3>
+                <span class="label-mono">Latência p99 (ms) · Menor é melhor</span>
+              </div>
+              <div class="chart-canvas-wrap">
+                <canvas id="chart-n1-vs-n4-bar"></canvas>
+              </div>
+            </div>
+
+            <div class="chart-box">
+              <div>
+                <h3 class="subhead">Resposta Temporal sob Rajada (N1 vs Atual)</h3>
+                <span class="label-mono">12 Ciclos de Estresse · Linha tracejada = SLA</span>
+              </div>
+              <div class="chart-canvas-wrap">
+                <canvas id="chart-burst-comparison"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ATAM Re-evaluation Table -->
+      <div class="layer-lg" style="display:grid; gap:var(--space-md);">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--space-sm);">
+          <div>
+            <span class="label-mono">Re-avaliação ATAM Pós-Refatoração · Conversão de Riscos</span>
+            <h3 class="subhead" style="margin-top:var(--space-xs);" id="atam-n4-heading">Matriz ATAM Atualizada — Riscos Não Controlados → Controlados / Não-Riscos</h3>
+          </div>
+          <span id="atam-n4-summary-badge" class="status-badge status-positive">6 de 6 Riscos Mitigados (Não-Riscos)</span>
+        </div>
+
+        <div class="table-wrap">
+          <table class="carbon-table">
+            <thead>
+              <tr>
+                <th>Atributo</th>
+                <th>Risco Original em N1</th>
+                <th>Táticas Aplicadas (N3 / N4)</th>
+                <th>Estado Atual na Matriz ATAM</th>
+                <th>Justificativa Técnica</th>
+              </tr>
+            </thead>
+            <tbody id="atam-n4-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: PAINEL DE REFLEXÃO DIRIGIDA PBL & PERGUNTAS DESAFIO -->
+    <section id="reflexao-pbl" class="section-block">
+      <div class="section-head">
+        <div>
+          <span class="label-mono">Seção 04 · Síntese Teórica &amp; Prática PBL — Turma T17</span>
+          <h2 class="headline-section">Painel de <strong>Reflexão Dirigida PBL &amp; Perguntas Desafio Respondidas</strong></h2>
+        </div>
+        <span class="label-mono">Fundamentação: Bass, Clements &amp; Kazman (2021) · Arakaki (N1–N4) · ATAM</span>
+      </div>
+
+      <div class="pbl-qa-grid">
+        <!-- Question A -->
+        <article class="qa-card">
+          <span class="qa-index">Pergunta Desafio A · Papel do Arquiteto de Software (Cap. 24–24.2)</span>
+          <h3 class="subhead">Qual é o papel do arquiteto de software na transição do foco “Só RF” (N1) para a governança de Atributos de Qualidade?</h3>
+          <p class="prose">
+            Segundo Len Bass, Paul Clements e Rick Kazman (<em>Software Architecture in Practice</em>, 2021, itens 24 a 24.2), o arquiteto de software não é apenas um codificador sênior, mas o elo técnico-estratégico entre o <strong>Gerente de Projetos</strong>, os <strong>stakeholders de negócio</strong> e os <strong>desenvolvedores</strong>. Enquanto equipes no estágio <strong>N1 (“Só RF”)</strong> concentram-se exclusivamente em entregar funcionalidades visíveis no menor prazo imediato — produzindo código síncrono e fortemente acoplado —, cabe ao arquiteto traduzir metas operacionais em <strong>cenários de atributos de qualidade</strong> mensuráveis (como SLA ≤ 200 ms em HFT ou ≤ 350 ms em ADAS).
+          </p>
+          <p class="prose">
+            Nessa transição, o arquiteto atua em três frentes: (1) <strong>Negociação de Tradeoffs</strong> com a gestão, tornando visível que economizar horas de projeto hoje gera custo exponencial de retrabalho e indisponibilidade em produção; (2) <strong>Governança junto aos colaboradores</strong>, definindo padrões arquiteturais, barreiras de isolamento e critérios de rastreabilidade de requisitos não funcionais; e (3) <strong>Arquitetura de Convivência</strong>, assegurando que tecnologias inovadoras (streaming assíncrono, microsserviços, IA embarcada) operem sem colapsar sistemas legados preexistentes.
+          </p>
+          <div class="qa-evidence">
+            <strong>Evidência de Campo (T17):</strong> Na condução dos Grupos 1–5, o arquiteto impede que o Grupo 3 (HFT) acople o motor de ordens diretamente ao banco legado ou que o Grupo 5 (ADAS) dependa de uma única thread bloqueante para acionar os freios.
+          </div>
+        </article>
+
+        <!-- Question B -->
+        <article class="qa-card">
+          <span class="qa-index">Pergunta Desafio B · Débitos Arquiteturais &amp; Matriz ATAM (Cap. 23.3 e 23.5)</span>
+          <h3 class="subhead">Como os débitos arquiteturais constituem a diferença fundamental na matriz de riscos e não-riscos do ATAM entre N1 e N4?</h3>
+          <p class="prose">
+            Conforme Bass, Clements e Kazman (itens 23.3 e 23.5), o <strong>débito arquitetural</strong> decorre de decisões estruturais subótimas — muitas vezes tomadas conscientemente para acelerar entregas iniciais ou por desconhecimento em código N1 — que acumulam “juros” contínuos na forma de rigidez, acoplamento temporal, baixa testabilidade e degradação sob carga. Na avaliação pelo método <strong>ATAM (Architecture Tradeoff Analysis Method)</strong>, a matriz não julga se o código compila ou passa em testes unitários funcionais; ela avalia se as decisões arquiteturais satisfazem os cenários críticos de qualidade.
+          </p>
+          <p class="prose">
+            No estágio <strong>N1</strong>, cada atalho estrutural (como ausência de filas, falta de <em>Circuit Breaker</em>, ausência de isolamento de falhas e inexistência de controle de acesso adaptativo) cria <strong>Pontos de Sensibilidade</strong> expostos, classificando-se na matriz ATAM como <strong>Riscos Não Controlados</strong> nos atributos de Desempenho, Disponibilidade e CIA. Já ao evoluir para <strong>N3 (Malha Aberta)</strong> e <strong>N4 (Malha Fechada)</strong>, o pagamento desses débitos arquiteturais mediante táticas explícitas estabiliza os pontos de tradeoff: o risco deixa de ser uma ameaça latente sem mitigação e é reclassificado na matriz ATAM como <strong>Risco Controlado</strong> (quando depende de monitoramento/operação em malha aberta) ou <strong>Não-Risco</strong> (quando a malha fechada autônoma absorve variações dentro da margem de segurança).
+          </p>
+          <div class="qa-evidence">
+            <strong>Síntese Comparativa:</strong> Em N1, o débito arquitetural transforma variação de carga em colapso sistêmico (Risco Não Controlado). Em N4, a arquitetura paga os juros estruturais via desacoplamento e retroalimentação, convertendo os mesmos cenários em Não-Riscos auditáveis no ATAM.
+          </div>
+        </article>
+
+        <!-- Question C -->
+        <article class="qa-card">
+          <span class="qa-index">Pergunta Desafio C · Táticas em Janelas Críticas de 200 ms e 350 ms</span>
+          <h3 class="subhead">De que forma a aplicação de táticas arquiteturais em janelas críticas (200 ms e 350 ms) garante robustez e confiabilidade?</h3>
+          <p class="prose">
+            Janelas críticas de <strong>200 ms (Tema A — HFT)</strong> e <strong>350 ms (Tema B — ADAS)</strong> não admitem recuperação humana manual nem reprocessamentos síncronos bloqueantes. Como ilustrado nos casos reais estudados na Semana 08 — o <strong>incidente dos milhares de Pix de R$ 0,01</strong> (saturação de disponibilidade por rajada de micro-transações) e o <strong>apagão nacional de agosto de 2023</strong> (falha no tempo de resposta de equipamento em usina propagando colapso em cascata) —, a violação de uma janela crítica por poucos décimos de segundo compromete todo o sistema.
+          </p>
+          <p class="prose">
+            A aplicação coordenada de táticas garante robustez por meio de um <strong>orçamento estrito de latência (latency budget)</strong>: (1) Em <strong>Malha Aberta (N3)</strong>, <em>Mensageria Assíncrona</em> remove operações pesadas do caminho crítico síncrono, <em>Cache/Strangler Fig</em> evita contenção em bases legadas e <em>Circuit Breaker/Bulkhead</em> interrompe falhas em cascata antes que esgotem o pool de execução; (2) Em <strong>Malha Fechada (N4)</strong>, <em>Autoscale Preditivo</em> antecipa picos antes que filas cresçam, <em>Failover Ativo/Passivo</em> garante disponibilidade contínua sem ponto único de falha e o <em>Controle Cyber Adaptativo</em> filtra rajadas anômalas na borda. O resultado prático verificado no estúdio é a queda de latência de <strong>~1.200 ms para ~35 ms no HFT</strong> (margem de 165 ms) e de <strong>~750 ms para ~95 ms no ADAS</strong> (margem de 255 ms para frenagem segura).
+          </p>
+          <div class="qa-evidence">
+            <strong>Impacto Mensurável:</strong> No ADAS (80 km/h ≈ 22,2 m/s), reduzir a resposta de 750 ms para 95 ms economiza cerca de <strong>14,5 metros de distância de frenagem</strong> — a diferença objetiva entre colisão em N1 e parada segura em N4.
+          </div>
+        </article>
+      </div>
+
+      <!-- Interactive PBL Group Workspace & Persistence -->
+      <div class="layer-lg" style="display:grid; gap:var(--space-md);">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--space-sm); border-bottom:var(--rule); padding-bottom:var(--space-sm);">
+          <div>
+            <span class="label-mono">Caderno de Síntese PBL · Persistência por Grupo (T17)</span>
+            <h3 class="subhead" style="margin-top:var(--space-xs);" id="pbl-workspace-title">Registro de Evidências — Grupo 01 (Tema A: HFT)</h3>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-secondary btn-compact" onclick="exportPblReport()">
+              <span>Exportar Relatório T17 (.txt)</span>
+              <i data-lucide="download" style="width:15px;height:15px;" aria-hidden="true"></i>
+            </button>
+            <button type="button" id="btn-reset-pbl" class="btn btn-ghost btn-compact" onclick="resetPblNotes(this)">
+              <span>Limpar Registro do Grupo</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="two-col-asymmetric">
+          <div style="display:grid; gap:var(--space-sm);">
+            <span class="label-mono">Checklist de Controle de Qualidade Arquitetural (ATAM)</span>
+            <div class="tactic-list" id="pbl-checklist">
+              <label class="tactic-item" for="pbl-chk-1">
+                <input type="checkbox" id="pbl-chk-1" onchange="savePblChecklist()">
+                <span class="tactic-meta">
+                  <span class="tactic-title">1. Cenários de SLA e Atributos Críticos Formalizados</span>
+                  <span class="tactic-desc">Estímulo, métrica-alvo (200 ms ou 350 ms) e critério de falha documentados.</span>
+                </span>
+              </label>
+              <label class="tactic-item" for="pbl-chk-2">
+                <input type="checkbox" id="pbl-chk-2" onchange="savePblChecklist()">
+                <span class="tactic-meta">
+                  <span class="tactic-title">2. Débitos Arquiteturais N1 Mapeados no Legado</span>
+                  <span class="tactic-desc">Pontos de contenção síncrona e acoplamento com tecnologias antigas identificados.</span>
+                </span>
+              </label>
+              <label class="tactic-item" for="pbl-chk-3">
+                <input type="checkbox" id="pbl-chk-3" onchange="savePblChecklist()">
+                <span class="tactic-meta">
+                  <span class="tactic-title">3. Táticas N3 (Malha Aberta) Validadas sob Carga</span>
+                  <span class="tactic-desc">Desacoplamento assíncrono, circuit breaker e observabilidade testados.</span>
+                </span>
+              </label>
+              <label class="tactic-item" for="pbl-chk-4">
+                <input type="checkbox" id="pbl-chk-4" onchange="savePblChecklist()">
+                <span class="tactic-meta">
+                  <span class="tactic-title">4. Controle N4 (Malha Fechada) &amp; Re-avaliação ATAM</span>
+                  <span class="tactic-desc">Riscos Não Controlados convertidos em Controlados ou Não-Riscos.</span>
+                </span>
+              </label>
+            </div>
+          </div>
+
+          <div class="control-group" style="align-content:start;">
+            <label for="pbl-notes-input" class="label-mono">Anotações e Decisões Arquiteturais do Grupo</label>
+            <textarea id="pbl-notes-input" class="field-textarea" oninput="savePblNotes(this.value)"></textarea>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--space-sm); margin-top:var(--space-xs);">
+              <span id="pbl-save-status" class="helper-text">Nenhuma anotação salva para este grupo ainda. Escreva acima para registrar automaticamente.</span>
+              <span id="pbl-progress-badge" class="status-badge status-info">0 / 4 Critérios</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER SOURCES -->
+    <footer class="doc-footer">
+      <span class="label-mono">Fontes e Referências da Disciplina (Turma T17 · Semana 08)</span>
+      <p class="helper-text">
+        LEN BASS; PAUL CLEMENTS; RICK KAZMAN. <em>Software Architecture in Practice</em> (4ª ed., Pearson Addison Wesley, 2021 — Cap. 23.3 e 23.5: Débito Arquitetural; Cap. 24–24.2: Papel do Arquiteto de Software).
+      </p>
+      <p class="helper-text">
+        Instrução T17 — Prof. Reginaldo Arakaki &amp; Assist. Breno Santana: <em>Controle de Qualidade Arquitetural &amp; Integração Arquitetural por Maturidade (N1–N4)</em>; Resumo ATAM com exemplo (DCC/UFMG); Estudo de caso Disponibilidade (<em>Milhares de Pix de R$ 0,01 travam conta da campanha no BB</em>, Metrópoles); Estudo de caso Desempenho (<em>Apagão: apuração aponta falha no tempo de resposta de equipamento em usina</em>, TVE Notícias, 29/08/2023).
+      </p>
+    </footer>
+
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    /* =========================================================================
+       DATA & STATE DEFINITIONS (All strings in backticks)
+       ========================================================================= */
+    const GROUPS_DATA = {
+      G1: {
+        id: `G1`,
+        name: `Grupo 01`,
+        theme: `A`,
+        themeLabel: `Tema A · Trading em Alta Frequência (HFT)`,
+        focusTitle: `HFT · Motor de Roteamento de Ordens`,
+        slaMs: 200,
+        n1StressLatency: 1200,
+        n3Latency: 112,
+        n4Latency: 35,
+        focusAttributes: `Desempenho e Segurança/CIA`,
+        inputLabel: `Ordens HFT`,
+        legacyLabel: `Livro de Ofertas Legado`,
+        rateUnit: `ordens/s`,
+        baseRatePerPct: 10,
+        failureImpactTitle: `Timeout & Slippage`,
+        failureImpactDesc: `Perda da janela de arbitragem e violação de integridade transacional`,
+        safeImpactTitle: `Execução Determinística`,
+        safeImpactDesc: `Ordens roteadas com assinatura HMAC e latência p99 estável`,
+        atamN1: [
+          {
+            attr: `Desempenho`,
+            scenario: `Rajada de 850 ordens/s em abertura de pregão atinge roteador síncrono N1.`,
+            sensitivity: `Tamanho do pool de threads e lock no livro de ofertas legado.`,
+            debt: `Execução síncrona bloqueante sem fila assíncrona ou cache em memória.`,
+            status: `Risco Não Controlado`
+          },
+          {
+            attr: `Segurança / CIA`,
+            scenario: `Flooding de ordens malformadas ou replay sobre canal sem rate-limit adaptativo.`,
+            sensitivity: `Ausência de validação HMAC em borda e falta de isolamento por cliente.`,
+            debt: `Autenticação acoplada ao núcleo de negócio sem controle cyber de entrada.`,
+            status: `Risco Não Controlado`
+          },
+          {
+            attr: `Disponibilidade`,
+            scenario: `Latência no banco de liquidação antigo trava todas as threads do motor novo.`,
+            sensitivity: `Timeout infinito nas chamadas RPC/JDBC para tecnologia antiga.`,
+            debt: `Ausência de Circuit Breaker e Bulkhead entre módulos inovadores e legado.`,
+            status: `Risco Não Controlado`
+          }
+        ],
+        atamReeval: [
+          {
+            attr: `Desempenho (SLA ≤ 200 ms)`,
+            n1Risk: `Estouro para ~1.200 ms em pico síncrono (Risco Não Controlado).`,
+            reqN3: [`tac-async`, `tac-strangler`],
+            reqN4: [`tac-autoscale`],
+            mitigatedDesc: `Caminho crítico em memória + stream assíncrono + autoscale preditivo mantêm p99 em ~35 ms.`
+          },
+          {
+            attr: `Segurança / Integridade (CIA)`,
+            n1Risk: `Adulteração, replay e saturação por rajada espúria (Risco Não Controlado).`,
+            reqN3: [`tac-obs`],
+            reqN4: [`tac-cyber`],
+            mitigatedDesc: `Controle cyber adaptativo (mTLS, HMAC e rate-limit na borda) isola tráfego anômalo sem degradar ordens válidas.`
+          },
+          {
+            attr: `Disponibilidade & Convivência Legado`,
+            n1Risk: `Colapso em cascata quando o livro legado oscila (Risco Não Controlado).`,
+            reqN3: [`tac-cb`, `tac-strangler`],
+            reqN4: [`tac-failover`],
+            mitigatedDesc: `Strangler Fig com Circuit Breaker e failover ativo/passivo garantem 99,99% de disponibilidade contínua.`
+          }
+        ]
+      },
+      G2: {
+        id: `G2`,
+        name: `Grupo 02`,
+        theme: `A`,
+        themeLabel: `Tema A · Trading em Alta Frequência (HFT)`,
+        focusTitle: `HFT · Gateway FIX & Sessões`,
+        slaMs: 200,
+        n1StressLatency: 1200,
+        n3Latency: 115,
+        n4Latency: 35,
+        focusAttributes: `Desempenho e Segurança/CIA`,
+        inputLabel: `Mensagens FIX`,
+        legacyLabel: `Validador de Sessão Legado`,
+        rateUnit: `msg/s`,
+        baseRatePerPct: 12,
+        failureImpactTitle: `Queda de Sessão FIX`,
+        failureImpactDesc: `Desconexão em massa de corretoras e perda de sequência`,
+        safeImpactTitle: `Sessão Resiliente`,
+        safeImpactDesc: `Parsing não-bloqueante e integridade garantida`,
+        atamN1: [
+          {
+            attr: `Desempenho`,
+            scenario: `Pico de mensagens FIX ExecutionReport satura parser síncrono N1.`,
+            sensitivity: `Serialização XML/texto na thread principal de socket.`,
+            debt: `Falta de pipeline assíncrono e buffer ring sem alocação excessiva.`,
+            status: `Risco Não Controlado`
+          },
+          {
+            attr: `Segurança / CIA`,
+            scenario: `Injeção de sequência FIX fora de ordem (análogo à saturação por rajada Pix R$ 0,01).`,
+            sensitivity: `Ausência de filtro de borda e verificação criptográfica rápida.`,
+            debt: `Sem rate-limiting adaptativo nem segregação de sessão por tenant.`,
+            status: `Risco Não Controlado`
+          },
+          {
+            attr: `Disponibilidade`,
+            scenario: `Queda do nó único de gateway interrompe todas as conexões de mercado.`,
+            sensitivity: `Estado de sessão mantido apenas em memória local não replicada.`,
+            debt: `Arquitetura single-instance sem failover ativo/passivo.`,
+            status: `Risco Não Controlado`
+          }
+        ],
+        atamReeval: [
+          {
+            attr: `Desempenho (SLA ≤ 200 ms)`,
+            n1Risk: `Latência FIX alcança ~1.200 ms com descarte de pacotes (Risco Não Controlado).`,
+            reqN3: [`tac-async`, `tac-obs`],
+            reqN4: [`tac-autoscale`],
+            mitigatedDesc: `Desacoplamento de I/O e escala preditiva reduzem o processamento do gateway para ~35 ms.`
+          },
+          {
+            attr: `Segurança / CIA`,
+            n1Risk: `Vulnerabilidade a flood de sessões e perda de integridade (Risco Não Controlado).`,
+            reqN3: [`tac-cb`],
+            reqN4: [`tac-cyber`],
+            mitigatedDesc: `mTLS + controle cyber adaptativo bloqueiam floods antes de atingirem o parser de sessão.`
+          },
+          {
+            attr: `Disponibilidade`,
+            n1Risk: `Ponto único de falha derruba sessões ativas (Risco Não Controlado).`,
+            reqN3: [`tac-strangler`],
+            reqN4: [`tac-failover`],
+            mitigatedDesc: `Replicação de estado e failover ativo/passivo preservam sessões FIX sem interrupção.`
+          }
+        ]
+      },
+      G3: {
+        id: `G3`,
+        name: `Grupo 03`,
+        theme: `A`,
+        themeLabel: `Tema A · Trading em Alta Frequência (HFT)`,
+        focusTitle: `HFT · Risco Pré-Trade & Custódia`,
+        slaMs: 200,
+        n1StressLatency: 1200,
+        n3Latency: 118,
+        n4Latency: 35,
+        focusAttributes: `Segurança/CIA e Desempenho`,
+        inputLabel: `Consultas Pré-Trade`,
+        legacyLabel: `Mainframe de Custódia`,
+        rateUnit: `tx/s`,
+        baseRatePerPct: 9,
+        failureImpactTitle: `Bypass / Trava de Risco`,
+        failureImpactDesc: `Exposição financeira não verificada ou bloqueio total do pregão`,
+        safeImpactTitle: `Custódia Isolada`,
+        safeImpactDesc: `Limites em cache L1 e conciliação assíncrona com legado`,
+        atamN1: [
+          {
+            attr: `Desempenho`,
+            scenario: `Cada ordem consulta saldo síncrono no mainframe legado de custódia.`,
+            sensitivity: `Tempo de resposta da base antiga acoplado diretamente ao caminho crítico.`,
+            debt: `Ausência de camada de cache e padrão Strangler Fig.`,
+            status: `Risco Não Controlado`
+          },
+          {
+            attr: `Segurança / CIA`,
+            scenario: `Race condition em compras simultâneas permite ultrapassar limite de crédito.`,
+            sensitivity: `Leitura suja em banco antigo sem controle atômico distribuído.`,
+            debt: `Código N1 ignora concorrência distribuída e rastreabilidade criptográfica.`,
+            status: `Risco Não Controlado`
+          },
+          {
+            attr: `Disponibilidade`,
+            scenario: `Janela de manutenção ou lentidão do legado paralisa todo o sistema inovador.`,
+            sensitivity: `Acoplamento forte sem fallback degradado seguro.`,
+            debt: `Falta de Circuit Breaker com política de contingência.`,
+            status: `Risco Não Controlado`
+          }
+        ],
+        atamReeval: [
+          {
+            attr: `Convivência Legado-Inovação (Desempenho)`,
+            n1Risk: `Acoplamento ao mainframe eleva ciclo pré-trade a ~1.200 ms (Risco Não Controlado).`,
+            reqN3: [`tac-strangler`, `tac-async`],
+            reqN4: [`tac-autoscale`],
+            mitigatedDesc: `Cache em memória + Strangler Fig + sincronização assíncrona baixam a checagem para ~35 ms.`
+          },
+          {
+            attr: `Segurança / Integridade (CIA)`,
+            n1Risk: `Condição de corrida em limites pré-trade (Risco Não Controlado).`,
+            reqN3: [`tac-obs`],
+            reqN4: [`tac-cyber`],
+            mitigatedDesc: `Logs auditáveis, assinatura de saldo e controle cyber previnem violações de limite.`
+          },
+          {
+            attr: `Disponibilidade`,
+            n1Risk: `Indisponibilidade do legado paralisa o novo motor (Risco Não Controlado).`,
+            reqN3: [`tac-cb`],
+            reqN4: [`tac-failover`],
+            mitigatedDesc: `Circuit Breaker + réplica passiva mantêm operação segura mesmo durante oscilação do legado.`
+          }
+        ]
+      },
+      G4: {
+        id: `G4`,
+        name: `Grupo 04`,
+        theme: `B`,
+        themeLabel: `Tema B · Controle de Veículos Inteligentes (ADAS)`,
+        focusTitle: `ADAS · Fusão Sensorial LiDAR/Radar`,
+        slaMs: 350,
+        n1StressLatency: 750,
+        n3Latency: 192,
+        n4Latency: 95,
+        focusAttributes: `Disponibilidade e Desempenho`,
+        inputLabel: `Frames Sensoriais`,
+        legacyLabel: `Barramento CAN Legado`,
+        rateUnit: `frames/s`,
+        baseRatePerPct: 4,
+        failureImpactTitle: `Falha de Percepção / Colisão`,
+        failureImpactDesc: `Atraso de 400 ms além do SLA impede detecção a tempo de obstáculo`,
+        safeImpactTitle: `Fusão em Tempo Real`,
+        safeImpactDesc: `Percepção consolidada em ~95 ms com redundância ativa`,
+        atamN1: [
+          {
+            attr: `Desempenho`,
+            scenario: `Tráfego urbano denso gera rajada de nuvens de pontos LiDAR + frames de câmera.`,
+            sensitivity: `Processamento sequencial em thread única sem descarte seletivo de frames antigos.`,
+            debt: `Pipeline N1 bloqueante acumula fila de quadros atrasados (bufferbloat).`,
+            status: `Risco Não Controlado`
+          },
+          {
+            attr: `Disponibilidade`,
+            scenario: `Falha intermitente de um sensor ou atraso no barramento CAN antigo trava a fusão.`,
+            sensitivity: `Espera síncrona por todos os sensores antes de emitir decisão.`,
+            debt: `Sem Circuit Breaker nem modo degradado por redundância cruzada.`,
+            status: `Risco Não Controlado`
+          },
+          {
+            attr: `Segurança / CIA`,
+            scenario: `Injeção de pacotes espúrios no barramento veicular durante atualização OTA.`,
+            sensitivity: `Mensagens de controle sem autenticação nem isolamento de rede.`,
+            debt: `Falta de controle cyber entre módulo conectado e rede crítica de direção.`,
+            status: `Risco Não Controlado`
+          }
+        ],
+        atamReeval: [
+          {
+            attr: `Desempenho Determinístico (SLA ≤ 350 ms)`,
+            n1Risk: `Fusão atinge ~750 ms em tráfego intenso, causando colisão (Risco Não Controlado).`,
+            reqN3: [`tac-async`, `tac-strangler`],
+            reqN4: [`tac-autoscale`],
+            mitigatedDesc: `Barramento assíncrono com prioridade em tempo real e cache de contexto reduzem latência para ~95 ms.`
+          },
+          {
+            attr: `Disponibilidade & Tolerância a Falhas`,
+            n1Risk: `Travamento de um sensor derruba toda a percepção (Risco Não Controlado).`,
+            reqN3: [`tac-cb`, `tac-obs`],
+            reqN4: [`tac-failover`],
+            mitigatedDesc: `Bulkhead por sensor + failover ativo/passivo garantem continuidade operacional acima de 99,99%.`
+          },
+          {
+            attr: `Segurança / Integridade (CIA)`,
+            n1Risk: `Vulnerabilidade a pacotes injetados no barramento CAN (Risco Não Controlado).`,
+            reqN3: [`tac-obs`],
+            reqN4: [`tac-cyber`],
+            mitigatedDesc: `Controle cyber adaptativo e autenticação de frames isolam a malha crítica.`
+          }
+        ]
+      },
+      G5: {
+        id: `G5`,
+        name: `Grupo 05`,
+        theme: `B`,
+        themeLabel: `Tema B · Controle de Veículos Inteligentes (ADAS)`,
+        focusTitle: `ADAS · Atuação de Frenagem Autônoma (AEB)`,
+        slaMs: 350,
+        n1StressLatency: 750,
+        n3Latency: 188,
+        n4Latency: 95,
+        focusAttributes: `Disponibilidade e Desempenho`,
+        inputLabel: `Sinais de Frenagem`,
+        legacyLabel: `ECU Hidráulica Antiga`,
+        rateUnit: `eventos/s`,
+        baseRatePerPct: 3,
+        failureImpactTitle: `Falha de Frenagem / Colisão`,
+        failureImpactDesc: `Atuação após 750 ms resulta em +8,9 m de deslocamento sem freio a 80 km/h`,
+        safeImpactTitle: `Frenagem Segura (< 100 ms)`,
+        safeImpactDesc: `Atuação garantida em ~95 ms com redundância de ECU`,
+        atamN1: [
+          {
+            attr: `Desempenho`,
+            scenario: `Pedestre detectado exige acionamento completo da ECU de freio em ≤ 350 ms.`,
+            sensitivity: `Contenção no barramento compartilhado com telemetria e logs síncronos.`,
+            debt: `Telemetria e gravação de diagnóstico disputam a mesma thread do atuador AEB.`,
+            status: `Risco Não Controlado`
+          },
+          {
+            attr: `Disponibilidade`,
+            scenario: `Anomalia elétrica ou timeout na ECU primária impede atuação de emergência.`,
+            sensitivity: `Ausência de canal redundante com comutação automática.`,
+            debt: `Dependência única sem failover ativo/passivo nem heartbeat de malha fechada.`,
+            status: `Risco Não Controlado`
+          },
+          {
+            attr: `Segurança / CIA`,
+            scenario: `Comando de desabilitação não autorizado ou replay durante diagnóstico remoto.`,
+            sensitivity: `ECU antiga aceita frames sem verificação de integridade.`,
+            debt: `Convivência insegura entre conectividade 5G/OTA e atuadores eletromecânicos.`,
+            status: `Risco Não Controlado`
+          }
+        ],
+        atamReeval: [
+          {
+            attr: `Desempenho (Janela de Frenagem ≤ 350 ms)`,
+            n1Risk: `Atraso de ~750 ms provoca falha de frenagem e colisão (Risco Não Controlado).`,
+            reqN3: [`tac-async`, `tac-cb`],
+            reqN4: [`tac-autoscale`],
+            mitigatedDesc: `Separação assíncrona da telemetria e priorização do atuador mantêm resposta em ~95 ms.`
+          },
+          {
+            attr: `Disponibilidade Crítica`,
+            n1Risk: `Falha na ECU primária deixa veículo sem frenagem autônoma (Risco Não Controlado).`,
+            reqN3: [`tac-obs`],
+            reqN4: [`tac-failover`],
+            mitigatedDesc: `Failover ativo/passivo e observabilidade em malha fechada asseguram atuação redundante instantânea.`
+          },
+          {
+            attr: `Segurança / Convivência Legado-OTA`,
+            n1Risk: `Comandos não autenticados alcançam ECU antiga (Risco Não Controlado).`,
+            reqN3: [`tac-strangler`],
+            reqN4: [`tac-cyber`],
+            mitigatedDesc: `Gateway Strangler + controle cyber adaptativo protegem a ECU legada contra comandos espúrios.`
+          }
+        ]
+      }
+    };
+
+    const APP_STATE = {
+      selectedGroup: `G1`,
+      loadPct: 85,
+      legacyCoupling: true,
+      maturityPreset: `N4`,
+      tactics: {
+        async: true,
+        cb: true,
+        obs: true,
+        strangler: true,
+        autoscale: true,
+        failover: true,
+        cyber: true
+      },
+      pblByGroup: {
+        G1: { checks: [false, false, false, false], notes: `` },
+        G2: { checks: [false, false, false, false], notes: `` },
+        G3: { checks: [false, false, false, false], notes: `` },
+        G4: { checks: [false, false, false, false], notes: `` },
+        G5: { checks: [false, false, false, false], notes: `` }
+      }
+    };
+
+    let chartN1Stress = null;
+    let chartN1VsN4Bar = null;
+    let chartBurstComp = null;
+    let burstAnimTimer = null;
+
+    /* =========================================================================
+       UTILITIES
+       ========================================================================= */
+    function getCssVar(name) {
+      const val = getComputedStyle(document.documentElement).getPropertyValue(name);
+      return val ? val.trim() : ``;
+    }
+
+    function persistState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        window.notebookAppApi.setAppState(APP_STATE).catch(function () {});
+      }
+    }
+
+    function setActiveNav(el) {
+      const tabs = document.querySelectorAll(`.nav-tab`);
+      for (let i = 0; i < tabs.length; i++) {
+        tabs[i].classList.remove(`is-active`);
+      }
+      if (el) el.classList.add(`is-active`);
+    }
+
+    /* =========================================================================
+       GROUP & THEME SYNCHRONIZATION
+       ========================================================================= */
+    function selectGroup(groupId) {
+      if (!GROUPS_DATA[groupId]) return;
+      APP_STATE.selectedGroup = groupId;
+
+      const cards = document.querySelectorAll(`.group-card`);
+      for (let i = 0; i < cards.length; i++) {
+        const card = cards[i];
+        if (card.dataset.group === groupId) {
+          card.classList.add(`is-active`);
+        } else {
+          card.classList.remove(`is-active`);
+        }
+      }
+
+      const sel = document.getElementById(`n1-group-select`);
+      if (sel) sel.value = groupId;
+
+      const grp = GROUPS_DATA[groupId];
+      const ctxTag = document.getElementById(`global-context-tag`);
+      if (ctxTag) {
+        ctxTag.textContent = `${grp.name} · Tema ${grp.theme} (${grp.theme === `A` ? `HFT` : `ADAS`} ≤ ${grp.slaMs} ms)`;
+      }
+
+      const n1Tema = document.getElementById(`n1-tema-label`);
+      if (n1Tema) n1Tema.textContent = `Alvo: ${grp.themeLabel} · SLA ≤ ${grp.slaMs} ms`;
+
+      const atamHead = document.getElementById(`atam-n1-heading`);
+      if (atamHead) atamHead.textContent = `Matriz de Riscos Não Controlados — ${grp.name} (${grp.focusTitle})`;
+
+      const atam4Head = document.getElementById(`atam-n4-heading`);
+      if (atam4Head) atam4Head.textContent = `Matriz ATAM Re-avaliada — ${grp.name} (${grp.focusAttributes})`;
+
+      updateN1Simulation();
+      recalculateRefactored();
+      loadPblWorkspaceForGroup(groupId);
+      persistState();
+    }
+
+    /* =========================================================================
+       SITE 1: SIMULADOR N1 ("SÓ RF")
+       ========================================================================= */
+    function syncLoadFromSlider(val) {
+      const num = Math.max(15, Math.min(100, Number(val) || 85));
+      APP_STATE.loadPct = num;
+      const inputEl = document.getElementById(`input-load`);
+      if (inputEl) inputEl.value = num;
+      updatePresetButtons(num);
+      updateN1Simulation();
+      recalculateRefactored();
+      persistState();
+    }
+
+    function syncLoadFromNumber(val) {
+      const num = Math.max(15, Math.min(100, Number(val) || 15));
+      APP_STATE.loadPct = num;
+      const sliderEl = document.getElementById(`slider-load`);
+      if (sliderEl) sliderEl.value = num;
+      updatePresetButtons(num);
+      updateN1Simulation();
+      recalculateRefactored();
+      persistState();
+    }
+
+    function applyLoadPreset(pct) {
+      APP_STATE.loadPct = pct;
+      const sliderEl = document.getElementById(`slider-load`);
+      const inputEl = document.getElementById(`input-load`);
+      if (sliderEl) sliderEl.value = pct;
+      if (inputEl) inputEl.value = pct;
+      updatePresetButtons(pct);
+      updateN1Simulation();
+      recalculateRefactored();
+      persistState();
+    }
+
+    function updatePresetButtons(pct) {
+      const btns = document.querySelectorAll(`#simulador-n1 .btn-preset`);
+      for (let i = 0; i < btns.length; i++) {
+        btns[i].classList.remove(`is-active`);
+        if (btns[i].textContent.indexOf(`${pct}%`) !== -1) {
+          btns[i].classList.add(`is-active`);
+        }
+      }
+    }
+
+    function toggleLegacyCoupling(checked) {
+      APP_STATE.legacyCoupling = !!checked;
+      updateN1Simulation();
+      recalculateRefactored();
+      persistState();
+    }
+
+    function computeN1Metrics(group, loadPct, legacyCoupling) {
+      const factor = loadPct / 85;
+      let latencyMs;
+      if (group.theme === `A`) {
+        if (loadPct <= 30) {
+          latencyMs = Math.round(90 + loadPct * 2.8);
+        } else {
+          latencyMs = Math.round(1200 * Math.pow(factor, 1.38));
+        }
+      } else {
+        if (loadPct <= 30) {
+          latencyMs = Math.round(115 + loadPct * 3.5);
+        } else {
+          latencyMs = Math.round(750 * Math.pow(factor, 1.28));
+        }
+      }
+
+      if (!legacyCoupling) {
+        latencyMs = Math.round(latencyMs * 0.62);
+      }
+
+      const threadsPct = Math.min(100, Math.round(22 + loadPct * 0.85 * (legacyCoupling ? 1 : 0.72)));
+      const threadsUsed = Math.round((threadsPct / 100) * 200);
+      const dropPct = latencyMs > group.slaMs
+        ? Math.min(62, Math.round(((latencyMs - group.slaMs) / group.slaMs) * (group.theme === `A` ? 5.6 : 16)))
+        : 0;
+
+      return { latencyMs, threadsPct, threadsUsed, dropPct };
+    }
+
+    function generateBurstSeries(baseLatency, slaMs, isRefactored) {
+      const multipliers = [0.68, 0.74, 0.82, 0.96, 1.12, 1.18, 1.09, 1.02, 0.94, 1.06, 1.00, 0.92];
+      const series = [];
+      for (let i = 0; i < multipliers.length; i++) {
+        const m = isRefactored ? (0.88 + (multipliers[i] - 0.88) * 0.25) : multipliers[i];
+        series.push(Math.max(12, Math.round(baseLatency * m)));
+      }
+      return series;
+    }
+
+    function updateN1Simulation() {
+      const grp = GROUPS_DATA[APP_STATE.selectedGroup];
+      const metrics = computeN1Metrics(grp, APP_STATE.loadPct, APP_STATE.legacyCoupling);
+      const violated = metrics.latencyMs > grp.slaMs;
+
+      // Update Alert Banner
+      const banner = document.getElementById(`n1-alert-banner`);
+      const alertTitle = document.getElementById(`n1-alert-title`);
+      const alertDesc = document.getElementById(`n1-alert-desc`);
+      if (banner && alertTitle && alertDesc) {
+        banner.className = violated ? `notice notice-error` : `notice notice-warning`;
+        if (violated) {
+          alertTitle.textContent = grp.theme === `A`
+            ? `Estouro Crítico de SLA HFT em Código N1 (${metrics.latencyMs} ms > ${grp.slaMs} ms)`
+            : `Estouro Crítico de SLA ADAS em Código N1 — Falha de Frenagem / Colisão (${metrics.latencyMs} ms > ${grp.slaMs} ms)`;
+          alertDesc.textContent = `${grp.name}: Com ${APP_STATE.loadPct}% de carga síncrona, a latência atinge ${metrics.latencyMs} ms (${(metrics.latencyMs / grp.slaMs).toFixed(2)}× o SLA) e ${metrics.threadsPct}% do pool de threads fica bloqueado aguardando ${grp.legacyLabel}.`;
+        } else {
+          alertTitle.textContent = `Carga Baixa (${APP_STATE.loadPct}%): SLA Temporariamente Atendido, Mas Débitos N1 Latentes`;
+          alertDesc.textContent = `Mesmo com ${metrics.latencyMs} ms sob carga reduzida, o código N1 mantém acoplamento síncrono sem proteção — vulnerável a qualquer rajada de produção.`;
+        }
+      }
+
+      // KPIs
+      const kpiLat = document.getElementById(`n1-kpi-latency`);
+      const kpiRatio = document.getElementById(`n1-kpi-sla-ratio`);
+      if (kpiLat && kpiRatio) {
+        kpiLat.textContent = `${metrics.latencyMs.toLocaleString(`pt-BR`)} ms`;
+        kpiLat.style.color = violated ? `var(--error)` : `var(--warning)`;
+        kpiRatio.textContent = violated
+          ? `${(metrics.latencyMs / grp.slaMs).toFixed(2)}× acima do SLA de ${grp.slaMs} ms`
+          : `Dentro de ${grp.slaMs} ms (apenas em carga reduzida)`;
+      }
+
+      const kpiThreads = document.getElementById(`n1-kpi-threads`);
+      const meter = document.getElementById(`n1-threads-meter`);
+      const threadsDetail = document.getElementById(`n1-kpi-threads-detail`);
+      if (kpiThreads && meter && threadsDetail) {
+        kpiThreads.textContent = `${metrics.threadsPct}%`;
+        meter.style.transform = `scaleX(${Math.max(0.05, metrics.threadsPct / 100)})`;
+        meter.className = `meter-fill ${metrics.threadsPct >= 75 ? `meter-fill-error` : `meter-fill-warning`}`;
+        threadsDetail.textContent = `${metrics.threadsUsed} / 200 threads bloqueadas`;
+      }
+
+      const kpiImpactVal = document.getElementById(`n1-kpi-impact-val`);
+      const kpiDrops = document.getElementById(`n1-kpi-drops`);
+      if (kpiImpactVal && kpiDrops) {
+        kpiImpactVal.textContent = violated ? grp.failureImpactTitle : `Margem Frágil N1`;
+        kpiImpactVal.style.color = violated ? `var(--error)` : `var(--warning)`;
+        kpiDrops.textContent = violated
+          ? `${metrics.dropPct}% de requisições perdidas · ${grp.failureImpactDesc}`
+          : `Sem perda imediata, porém sem resiliência contra rajadas`;
+      }
+
+      // SVG Schematic updates
+      const svgInTitle = document.getElementById(`svg-n1-in-title`);
+      const svgInRate = document.getElementById(`svg-n1-in-rate`);
+      const svgPoolStat = document.getElementById(`svg-n1-pool-stat`);
+      const svgLegTitle = document.getElementById(`svg-n1-legacy-title`);
+      const svgLegWait = document.getElementById(`svg-n1-legacy-wait`);
+      const svgOutMs = document.getElementById(`svg-n1-out-ms`);
+      const svgOutVerdict = document.getElementById(`svg-n1-out-verdict`);
+      const svgStatusTag = document.getElementById(`n1-svg-status-tag`);
+
+      if (svgInTitle) svgInTitle.textContent = grp.inputLabel;
+      if (svgInRate) svgInRate.textContent = `${APP_STATE.loadPct * grp.baseRatePerPct} ${grp.rateUnit}`;
+      if (svgPoolStat) svgPoolStat.textContent = `Threads: ${metrics.threadsUsed}/200`;
+      if (svgLegTitle) svgLegTitle.textContent = grp.legacyLabel;
+      if (svgLegWait) svgLegWait.textContent = `Espera: +${Math.round(metrics.latencyMs * 0.72)} ms`;
+      if (svgOutMs) svgOutMs.textContent = `${metrics.latencyMs.toLocaleString(`pt-BR`)} ms`;
+      if (svgOutVerdict) svgOutVerdict.textContent = violated ? `VIOLAÇÃO SLA` : `LIMÍTROFE`;
+      if (svgStatusTag) {
+        svgStatusTag.textContent = violated ? `Gargalo Crítico Ativo` : `Risco Latente`;
+        svgStatusTag.className = `status-badge ${violated ? `status-error` : `status-warning`}`;
+      }
+
+      // Render N1 ATAM Table
+      renderAtamN1Table(grp);
+
+      // Update N1 Chart
+      renderN1StressChart(grp, metrics.latencyMs);
+    }
+
+    function renderAtamN1Table(grp) {
+      const tbody = document.getElementById(`atam-n1-tbody`);
+      if (!tbody) return;
+      let html = ``;
+      for (let i = 0; i < grp.atamN1.length; i++) {
+        const row = grp.atamN1[i];
+        html += `
+          <tr>
+            <td><strong>${row.attr}</strong></td>
+            <td>${row.scenario}</td>
+            <td>${row.sensitivity}</td>
+            <td>${row.debt}</td>
+            <td><span class="status-badge status-error">${row.status}</span></td>
+          </tr>
+        `;
+      }
+      tbody.innerHTML = html;
+    }
+
+    function renderN1StressChart(grp, currentN1Latency) {
+      const canvas = document.getElementById(`chart-n1-stress`);
+      if (!canvas || typeof Chart === `undefined`) return;
+
+      const labels = [`T1`, `T2`, `T3`, `T4`, `T5`, `T6`, `T7`, `T8`, `T9`, `T10`, `T11`, `T12`];
+      const n1Series = generateBurstSeries(currentN1Latency, grp.slaMs, false);
+      const slaSeries = labels.map(function () { return grp.slaMs; });
+
+      const colorError = getCssVar(`--error`) || `#da1e28`;
+      const colorPrimary = getCssVar(`--data-1`) || `#0f62fe`;
+      const colorGrid = getCssVar(`--outline-variant`) || `#e0e0e0`;
+      const colorTick = getCssVar(`--on-surface-variant`) || `#525252`;
+
+      if (chartN1Stress) {
+        chartN1Stress.data.datasets[0].data = n1Series;
+        chartN1Stress.data.datasets[1].data = slaSeries;
+        chartN1Stress.update();
+        return;
+      }
+
+      chartN1Stress = new Chart(canvas, {
+        type: `line`,
+        data: {
+          labels: labels,
+          datasets: [
+            {
+              label: `Latência N1 (ms)`,
+              data: n1Series,
+              borderColor: colorError,
+              backgroundColor: colorError,
+              borderWidth: 2,
+              tension: 0.15,
+              pointRadius: 3
+            },
+            {
+              label: `SLA Crítico (ms)`,
+              data: slaSeries,
+              borderColor: colorPrimary,
+              borderWidth: 2,
+              borderDash: [6, 4],
+              pointRadius: 0
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { color: colorTick, font: { family: `IBM Plex Mono`, size: 11 } }
+            },
+            y: {
+              beginAtZero: true,
+              grid: { color: colorGrid },
+              ticks: { color: colorTick, font: { family: `IBM Plex Mono`, size: 11 } }
+            }
+          }
+        }
+      });
+    }
+
+    function runN1StressBurst() {
+      const btn = document.getElementById(`btn-run-burst`);
+      if (!btn || !chartN1Stress) return;
+
+      if (burstAnimTimer) {
+        clearInterval(burstAnimTimer);
+        burstAnimTimer = null;
+      }
+
+      btn.disabled = true;
+      const labelSpan = btn.querySelector(`span`);
+      if (labelSpan) labelSpan.textContent = `Simulando Rajada…`;
+
+      const grp = GROUPS_DATA[APP_STATE.selectedGroup];
+      const metrics = computeN1Metrics(grp, APP_STATE.loadPct, APP_STATE.legacyCoupling);
+      const fullSeries = generateBurstSeries(metrics.latencyMs, grp.slaMs, false);
+      let step = 3;
+
+      chartN1Stress.data.datasets[0].data = fullSeries.slice(0, step);
+      chartN1Stress.update();
+
+      burstAnimTimer = setInterval(function () {
+        step++;
+        if (step > fullSeries.length) {
+          clearInterval(burstAnimTimer);
+          burstAnimTimer = null;
+          btn.disabled = false;
+          if (labelSpan) labelSpan.textContent = `Simular Rajada em Tempo Real`;
+          return;
+        }
+        chartN1Stress.data.datasets[0].data = fullSeries.slice(0, step);
+        chartN1Stress.update();
+      }, 130);
+    }
+
+    /* =========================================================================
+       SITE 2: ESTÚDIO DE REFATORAÇÃO, MATURIDADE & RESILIÊNCIA (N3/N4)
+       ========================================================================= */
+    function readTacticCheckboxes() {
+      const map = {
+        async: `tac-async`,
+        cb: `tac-cb`,
+        obs: `tac-obs`,
+        strangler: `tac-strangler`,
+        autoscale: `tac-autoscale`,
+        failover: `tac-failover`,
+        cyber: `tac-cyber`
+      };
+      for (const k in map) {
+        const el = document.getElementById(map[k]);
+        if (el) APP_STATE.tactics[k] = !!el.checked;
+      }
+    }
+
+    function applyMaturityPreset(level) {
+      APP_STATE.maturityPreset = level;
+      const isN3 = level === `N3` || level === `N4`;
+      const isN4 = level === `N4`;
+
+      const settings = {
+        async: isN3,
+        cb: isN3,
+        obs: isN3,
+        strangler: isN3,
+        autoscale: isN4,
+        failover: isN4,
+        cyber: isN4
+      };
+
+      const idMap = {
+        async: `tac-async`,
+        cb: `tac-cb`,
+        obs: `tac-obs`,
+        strangler: `tac-strangler`,
+        autoscale: `tac-autoscale`,
+        failover: `tac-failover`,
+        cyber: `tac-cyber`
+      };
+
+      for (const k in settings) {
+        APP_STATE.tactics[k] = settings[k];
+        const el = document.getElementById(idMap[k]);
+        if (el) el.checked = settings[k];
+      }
+
+      updateMaturityPresetButtons(level);
+      recalculateRefactored();
+      persistState();
+    }
+
+    function updateMaturityPresetButtons(level) {
+      const ids = [`preset-mat-n1`, `preset-mat-n3`, `preset-mat-n4`];
+      for (let i = 0; i < ids.length; i++) {
+        const b = document.getElementById(ids[i]);
+        if (!b) continue;
+        b.classList.remove(`is-active`);
+        if ((level === `N1` && ids[i] === `preset-mat-n1`) ||
+            (level === `N3` && ids[i] === `preset-mat-n3`) ||
+            (level === `N4` && ids[i] === `preset-mat-n4`)) {
+          b.classList.add(`is-active`);
+        }
+      }
+    }
+
+    function computeRefactoredMetrics(grp) {
+      const t = APP_STATE.tactics;
+      const n3Count = (t.async ? 1 : 0) + (t.cb ? 1 : 0) + (t.obs ? 1 : 0) + (t.strangler ? 1 : 0);
+      const n4Count = (t.autoscale ? 1 : 0) + (t.failover ? 1 : 0) + (t.cyber ? 1 : 0);
+
+      // Compute baseline N1 at current stress (anchored to 1200 / 750 at 85%)
+      const n1Base = computeN1Metrics(grp, APP_STATE.loadPct, true).latencyMs;
+
+      // Exact calibration for full N3 and full N4 at 85% load
+      let latencyMs = n1Base;
+      const loadScale = Math.max(0.55, APP_STATE.loadPct / 85);
+
+      if (n3Count === 4 && n4Count === 3) {
+        latencyMs = Math.round(grp.n4Latency * (0.75 + 0.25 * loadScale));
+        if (APP_STATE.loadPct === 85) latencyMs = grp.n4Latency;
+      } else if (n3Count === 4 && n4Count === 0) {
+        latencyMs = Math.round(grp.n3Latency * (0.78 + 0.22 * loadScale));
+        if (APP_STATE.loadPct === 85) latencyMs = grp.n3Latency;
+      } else {
+        // Incremental reduction per tactic
+        let reduction = 0;
+        if (t.async) reduction += 0.42;
+        if (t.strangler) reduction += 0.26;
+        if (t.cb) reduction += 0.14;
+        if (t.obs) reduction += 0.05;
+        if (t.autoscale) reduction += 0.06;
+        if (t.failover) reduction += 0.025;
+        if (t.cyber) reduction += 0.015;
+        const clamped = Math.min(0.971, reduction);
+        const floorTarget = grp.theme === `A` ? 35 : 95;
+        latencyMs = Math.max(floorTarget, Math.round(n1Base * (1 - clamped)));
+      }
+
+      let maturityLevel = `N1 · Sem Controle`;
+      let avail = `94,20%`;
+      if (n3Count === 4 && n4Count === 3) {
+        maturityLevel = `N4 · 99,99%`;
+        avail = `99,99%`;
+      } else if (n3Count >= 3 && n4Count >= 1) {
+        maturityLevel = `N3+ · 99,95%`;
+        avail = `99,95%`;
+      } else if (n3Count >= 3) {
+        maturityLevel = `N3 · 99,90%`;
+        avail = `99,90%`;
+      } else if (n3Count >= 1 || n4Count >= 1) {
+        maturityLevel = `N2 · 97,50%`;
+        avail = `97,50%`;
+      }
+
+      return { latencyMs, n1Base, n3Count, n4Count, maturityLevel, avail };
+    }
+
+    function recalculateRefactored() {
+      readTacticCheckboxes();
+      const grp = GROUPS_DATA[APP_STATE.selectedGroup];
+      const res = computeRefactoredMetrics(grp);
+      const gainPct = (((res.n1Base - res.latencyMs) / res.n1Base) * 100).toFixed(1);
+      const margin = grp.slaMs - res.latencyMs;
+      const withinSla = margin >= 0;
+
+      // Update preset indicator heuristically
+      if (res.n3Count === 4 && res.n4Count === 3) updateMaturityPresetButtons(`N4`);
+      else if (res.n3Count === 4 && res.n4Count === 0) updateMaturityPresetButtons(`N3`);
+      else if (res.n3Count === 0 && res.n4Count === 0) updateMaturityPresetButtons(`N1`);
+      else updateMaturityPresetButtons(`CUSTOM`);
+
+      const kpiLat = document.getElementById(`n4-kpi-latency`);
+      const kpiGain = document.getElementById(`n4-kpi-gain`);
+      if (kpiLat && kpiGain) {
+        kpiLat.textContent = `${res.latencyMs.toLocaleString(`pt-BR`)} ms`;
+        kpiLat.style.color = withinSla ? `var(--positive)` : `var(--error)`;
+        kpiGain.textContent = `Redução de ${gainPct.replace(`.`, `,`)}% frente a ${res.n1Base.toLocaleString(`pt-BR`)} ms (N1)`;
+      }
+
+      const kpiMargin = document.getElementById(`n4-kpi-margin`);
+      const slaMeter = document.getElementById(`n4-sla-meter`);
+      const slaStatus = document.getElementById(`n4-kpi-sla-status`);
+      if (kpiMargin && slaMeter && slaStatus) {
+        kpiMargin.textContent = withinSla ? `+${margin} ms` : `${margin} ms`;
+        kpiMargin.style.color = withinSla ? `var(--on-surface)` : `var(--error)`;
+        const ratio = Math.min(1, res.latencyMs / grp.slaMs);
+        slaMeter.style.transform = `scaleX(${Math.max(0.05, ratio)})`;
+        slaMeter.className = `meter-fill ${withinSla ? `meter-fill-positive` : `meter-fill-error`}`;
+        slaStatus.textContent = withinSla
+          ? `Dentro do teto ≤ ${grp.slaMs} ms (${grp.safeImpactTitle})`
+          : `Acima do teto ≤ ${grp.slaMs} ms — ative mais táticas N3/N4`;
+      }
+
+      const kpiMat = document.getElementById(`n4-kpi-maturity`);
+      const kpiSafety = document.getElementById(`n4-kpi-safety`);
+      if (kpiMat && kpiSafety) {
+        kpiMat.textContent = res.maturityLevel;
+        kpiSafety.textContent = (res.n3Count === 4 && res.n4Count === 3)
+          ? `Malha Fechada · ${grp.safeImpactDesc}`
+          : (res.n3Count >= 3 ? `Malha Aberta · Proteção reativa ativa` : `Cobertura parcial de táticas arquiteturais`);
+      }
+
+      // Notice Banner
+      const notice = document.getElementById(`n4-status-notice`);
+      const nTitle = document.getElementById(`n4-notice-title`);
+      const nDesc = document.getElementById(`n4-notice-desc`);
+      if (notice && nTitle && nDesc) {
+        if (res.n3Count === 4 && res.n4Count === 3) {
+          notice.className = `notice notice-positive`;
+          nTitle.textContent = `Conformidade Plena N4: SLA ≤ ${grp.slaMs} ms Cumprido (${res.latencyMs} ms)`;
+          nDesc.textContent = `Malha Aberta + Malha Fechada completas. O legado (${grp.legacyLabel}) convive de forma isolada com os serviços modernos, convertendo os riscos ATAM em Não-Riscos.`;
+        } else if (withinSla) {
+          notice.className = `notice notice-warning`;
+          nTitle.textContent = `Estágio Intermediário (${res.latencyMs} ms): SLA Atendido, mas Riscos Parciais na Matriz ATAM`;
+          nDesc.textContent = `As táticas selecionadas já mantêm a janela abaixo de ${grp.slaMs} ms, porém táticas desmarcadas mantêm riscos em nível Controlado ou Não Controlado.`;
+        } else {
+          notice.className = `notice notice-error`;
+          nTitle.textContent = `SLA Violado (${res.latencyMs} ms > ${grp.slaMs} ms): Refatoração Insuficiente`;
+          nDesc.textContent = `Ative mensageria assíncrona, isolamento de legado (Strangler Fig / Circuit Breaker) e controle de Malha Fechada para estabilizar a janela crítica.`;
+        }
+      }
+
+      renderAtamReevalTable(grp);
+      renderRefactoredCharts(grp, res.n1Base, res.latencyMs);
+      persistState();
+    }
+
+    function renderAtamReevalTable(grp) {
+      const tbody = document.getElementById(`atam-n4-tbody`);
+      const badge = document.getElementById(`atam-n4-summary-badge`);
+      if (!tbody) return;
+
+      const tacticCheckMap = {
+        "tac-async": APP_STATE.tactics.async,
+        "tac-cb": APP_STATE.tactics.cb,
+        "tac-obs": APP_STATE.tactics.obs,
+        "tac-strangler": APP_STATE.tactics.strangler,
+        "tac-autoscale": APP_STATE.tactics.autoscale,
+        "tac-failover": APP_STATE.tactics.failover,
+        "tac-cyber": APP_STATE.tactics.cyber
+      };
+
+      const tacticLabelMap = {
+        "tac-async": `Mensageria Assíncrona`,
+        "tac-cb": `Circuit Breaker / Bulkhead`,
+        "tac-obs": `Observabilidade`,
+        "tac-strangler": `Cache & Strangler Fig`,
+        "tac-autoscale": `Autoscale Preditivo`,
+        "tac-failover": `Failover Ativo/Passivo`,
+        "tac-cyber": `Controle Cyber`
+      };
+
+      let nonRisks = 0;
+      let controlled = 0;
+      let html = ``;
+
+      for (let i = 0; i < grp.atamReeval.length; i++) {
+        const item = grp.atamReeval[i];
+        let n3Ok = true;
+        let n4Ok = true;
+        const appliedLabels = [];
+
+        for (let a = 0; a < item.reqN3.length; a++) {
+          const id = item.reqN3[a];
+          if (tacticCheckMap[id]) appliedLabels.push(tacticLabelMap[id]);
+          else n3Ok = false;
+        }
+        for (let b = 0; b < item.reqN4.length; b++) {
+          const id = item.reqN4[b];
+          if (tacticCheckMap[id]) appliedLabels.push(tacticLabelMap[id]);
+          else n4Ok = false;
+        }
+
+        let statusText = `Risco Não Controlado`;
+        let statusClass = `status-error`;
+        let justification = `Faltam táticas essenciais de Malha Aberta (N3) para conter o débito arquitetural.`;
+
+        if (n3Ok && n4Ok) {
+          statusText = `Não-Risco (N4)`;
+          statusClass = `status-positive`;
+          justification = item.mitigatedDesc;
+          nonRisks++;
+        } else if (n3Ok || (appliedLabels.length >= 2 && n4Ok)) {
+          statusText = `Risco Controlado (N3)`;
+          statusClass = `status-info`;
+          justification = `Mitigação reativa parcial ativa, mas requer controle autônomo N4 para eliminar exposição residual.`;
+          controlled++;
+        }
+
+        html += `
+          <tr>
+            <td><strong>${item.attr}</strong></td>
+            <td>${item.n1Risk}</td>
+            <td>${appliedLabels.length ? appliedLabels.join(` + `) : `Nenhuma tática ativa`}</td>
+            <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+            <td>${justification}</td>
+          </tr>
+        `;
+      }
+
+      tbody.innerHTML = html;
+
+      if (badge) {
+        const total = grp.atamReeval.length;
+        if (nonRisks === total) {
+          badge.className = `status-badge status-positive`;
+          badge.textContent = `${nonRisks} de ${total} Convertidos em Não-Riscos`;
+        } else if (nonRisks + controlled === total) {
+          badge.className = `status-badge status-info`;
+          badge.textContent = `${nonRisks} Não-Riscos · ${controlled} Controlados`;
+        } else {
+          badge.className = `status-badge status-error`;
+          badge.textContent = `Existem Riscos Não Controlados`;
+        }
+      }
+    }
+
+    function renderRefactoredCharts(grp, n1Latency, currentLatency) {
+      const colorError = getCssVar(`--error`) || `#da1e28`;
+      const colorData2 = getCssVar(`--data-2`) || `#6929c4`;
+      const colorPositive = getCssVar(`--positive`) || `#198038`;
+      const colorPrimary = getCssVar(`--data-1`) || `#0f62fe`;
+      const colorGrid = getCssVar(`--outline-variant`) || `#e0e0e0`;
+      const colorTick = getCssVar(`--on-surface-variant`) || `#525252`;
+
+      // Bar Chart: N1 vs N3 Benchmark vs Current Refactored vs SLA
+      const barCanvas = document.getElementById(`chart-n1-vs-n4-bar`);
+      if (barCanvas && typeof Chart !== `undefined`) {
+        const barData = [n1Latency, grp.n3Latency, currentLatency, grp.slaMs];
+        const barColors = [colorError, colorData2, currentLatency <= grp.slaMs ? colorPositive : colorError, colorPrimary];
+
+        if (chartN1VsN4Bar) {
+          chartN1VsN4Bar.data.datasets[0].data = barData;
+          chartN1VsN4Bar.data.datasets[0].backgroundColor = barColors;
+          chartN1VsN4Bar.update();
+        } else {
+          chartN1VsN4Bar = new Chart(barCanvas, {
+            type: `bar`,
+            data: {
+              labels: [`N1 (“Só RF”)`, `N3 (Malha Aberta)`, `Configuração Atual`, `Teto SLA`],
+              datasets: [{
+                label: `Latência (ms)`,
+                data: barData,
+                backgroundColor: barColors,
+                borderRadius: 0,
+                barPercentage: 0.65
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { display: false } },
+              scales: {
+                x: {
+                  grid: { display: false },
+                  ticks: { color: colorTick, font: { family: `IBM Plex Mono`, size: 10 } }
+                },
+                y: {
+                  beginAtZero: true,
+                  grid: { color: colorGrid },
+                  ticks: { color: colorTick, font: { family: `IBM Plex Mono`, size: 11 } }
+                }
+              }
+            }
+          });
+        }
+      }
+
+      // Line Chart: Burst Comparison N1 vs Current Refactored vs SLA
+      const compCanvas = document.getElementById(`chart-burst-comparison`);
+      if (compCanvas && typeof Chart !== `undefined`) {
+        const labels = [`T1`, `T2`, `T3`, `T4`, `T5`, `T6`, `T7`, `T8`, `T9`, `T10`, `T11`, `T12`];
+        const n1Burst = generateBurstSeries(n1Latency, grp.slaMs, false);
+        const refBurst = generateBurstSeries(currentLatency, grp.slaMs, true);
+        const slaLine = labels.map(function () { return grp.slaMs; });
+
+        if (chartBurstComp) {
+          chartBurstComp.data.datasets[0].data = n1Burst;
+          chartBurstComp.data.datasets[1].data = refBurst;
+          chartBurstComp.data.datasets[1].borderColor = currentLatency <= grp.slaMs ? colorPositive : colorError;
+          chartBurstComp.data.datasets[2].data = slaLine;
+          chartBurstComp.update();
+        } else {
+          chartBurstComp = new Chart(compCanvas, {
+            type: `line`,
+            data: {
+              labels: labels,
+              datasets: [
+                {
+                  label: `N1 (“Só RF”)`,
+                  data: n1Burst,
+                  borderColor: colorError,
+                  borderWidth: 1.75,
+                  pointRadius: 2
+                },
+                {
+                  label: `Refatorado Atual`,
+                  data: refBurst,
+                  borderColor: colorPositive,
+                  borderWidth: 2.25,
+                  pointRadius: 3
+                },
+                {
+                  label: `Teto SLA`,
+                  data: slaLine,
+                  borderColor: colorPrimary,
+                  borderWidth: 1.5,
+                  borderDash: [5, 4],
+                  pointRadius: 0
+                }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: {
+                  display: true,
+                  position: `top`,
+                  align: `start`,
+                  labels: {
+                    boxWidth: 12,
+                    color: colorTick,
+                    font: { family: `IBM Plex Mono`, size: 10 }
+                  }
+                }
+              },
+              scales: {
+                x: {
+                  grid: { display: false },
+                  ticks: { color: colorTick, font: { family: `IBM Plex Mono`, size: 10 } }
+                },
+                y: {
+                  beginAtZero: true,
+                  grid: { color: colorGrid },
+                  ticks: { color: colorTick, font: { family: `IBM Plex Mono`, size: 11 } }
+                }
+              }
+            }
+          });
+        }
+      }
+    }
+
+    /* =========================================================================
+       SECTION 4: PBL WORKSPACE & EXPORT
+       ========================================================================= */
+    function loadPblWorkspaceForGroup(groupId) {
+      const grp = GROUPS_DATA[groupId];
+      const titleEl = document.getElementById(`pbl-workspace-title`);
+      if (titleEl) titleEl.textContent = `Registro de Evidências — ${grp.name} (${grp.focusTitle})`;
+
+      const data = APP_STATE.pblByGroup[groupId] || { checks: [false, false, false, false], notes: `` };
+      const checkIds = [`pbl-chk-1`, `pbl-chk-2`, `pbl-chk-3`, `pbl-chk-4`];
+      let done = 0;
+
+      for (let i = 0; i < checkIds.length; i++) {
+        const el = document.getElementById(checkIds[i]);
+        if (el) {
+          el.checked = !!data.checks[i];
+          if (el.checked) done++;
+        }
+      }
+
+      const notesEl = document.getElementById(`pbl-notes-input`);
+      if (notesEl) notesEl.value = data.notes || ``;
+
+      updatePblStatusUI(done, data.notes || ``);
+    }
+
+    function savePblChecklist() {
+      const groupId = APP_STATE.selectedGroup;
+      const checkIds = [`pbl-chk-1`, `pbl-chk-2`, `pbl-chk-3`, `pbl-chk-4`];
+      const checks = [];
+      let done = 0;
+
+      for (let i = 0; i < checkIds.length; i++) {
+        const el = document.getElementById(checkIds[i]);
+        const val = el ? !!el.checked : false;
+        checks.push(val);
+        if (val) done++;
+      }
+
+      if (!APP_STATE.pblByGroup[groupId]) {
+        APP_STATE.pblByGroup[groupId] = { checks: checks, notes: `` };
+      } else {
+        APP_STATE.pblByGroup[groupId].checks = checks;
+      }
+
+      const notesEl = document.getElementById(`pbl-notes-input`);
+      updatePblStatusUI(done, notesEl ? notesEl.value : ``);
+      persistState();
+    }
+
+    function savePblNotes(val) {
+      const groupId = APP_STATE.selectedGroup;
+      if (!APP_STATE.pblByGroup[groupId]) {
+        APP_STATE.pblByGroup[groupId] = { checks: [false, false, false, false], notes: val };
+      } else {
+        APP_STATE.pblByGroup[groupId].notes = val;
+      }
+
+      const checks = APP_STATE.pblByGroup[groupId].checks;
+      let done = 0;
+      for (let i = 0; i < checks.length; i++) {
+        if (checks[i]) done++;
+      }
+      updatePblStatusUI(done, val);
+      persistState();
+    }
+
+    function updatePblStatusUI(doneCount, notesText) {
+      const badge = document.getElementById(`pbl-progress-badge`);
+      if (badge) {
+        badge.textContent = `${doneCount} / 4 Critérios`;
+        badge.className = `status-badge ${doneCount === 4 ? `status-positive` : `status-info`}`;
+      }
+      const status = document.getElementById(`pbl-save-status`);
+      if (status) {
+        if (doneCount > 0 || (notesText && notesText.trim().length > 0)) {
+          status.textContent = `Registro salvo automaticamente para ${GROUPS_DATA[APP_STATE.selectedGroup].name}.`;
+        } else {
+          status.textContent = `Nenhuma anotação salva para este grupo ainda. Preencha acima para registrar.`;
+        }
+      }
+    }
+
+    function resetPblNotes(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        const span = btn.querySelector(`span`);
+        if (span) span.textContent = `Clique novamente para confirmar limpeza`;
+        return;
+      }
+      btn.dataset.armed = `false`;
+      const span = btn.querySelector(`span`);
+      if (span) span.textContent = `Limpar Registro do Grupo`;
+
+      const groupId = APP_STATE.selectedGroup;
+      APP_STATE.pblByGroup[groupId] = { checks: [false, false, false, false], notes: `` };
+      loadPblWorkspaceForGroup(groupId);
+      persistState();
+    }
+
+    function exportPblReport() {
+      const grp = GROUPS_DATA[APP_STATE.selectedGroup];
+      const n1 = computeN1Metrics(grp, APP_STATE.loadPct, APP_STATE.legacyCoupling);
+      const ref = computeRefactoredMetrics(grp);
+      const pbl = APP_STATE.pblByGroup[grp.id] || { checks: [false, false, false, false], notes: `` };
+
+      const report = [
+        `RELATORIO PBL - TURMA T17 - CONTROLE DE QUALIDADE ARQUITETURAL`,
+        `================================================================`,
+        `Grupo: ${grp.name} (${grp.focusTitle})`,
+        `Tema: ${grp.themeLabel}`,
+        `SLA Critico: <= ${grp.slaMs} ms | Foco: ${grp.focusAttributes}`,
+        ``,
+        `[SITE 1 - DIAGNOSTICO N1 ("So RF")]`,
+        `Carga Simulada: ${APP_STATE.loadPct}% | Legado Sincrono: ${APP_STATE.legacyCoupling ? `Ativo` : `Mitigado`}`,
+        `Latencia Observada N1: ${n1.latencyMs} ms`,
+        `Saturacao Threads: ${n1.threadsPct}% (${n1.threadsUsed}/200)`,
+        `Classificacao ATAM N1: Riscos Nao Controlados em Desempenho, Disponibilidade e CIA`,
+        ``,
+        `[SITE 2 - REFATORACAO MATURIDADE N3/N4]`,
+        `Latencia Atual Refatorada: ${ref.latencyMs} ms`,
+        `Maturidade / Disponibilidade: ${ref.maturityLevel}`,
+        `Taticas N3 Ativas: ${ref.n3Count}/4 | Taticas N4 Ativas: ${ref.n4Count}/3`,
+        ``,
+        `[CHECKLIST & NOTAS DO GRUPO]`,
+        `1. Cenarios SLA Formalizados: ${pbl.checks[0] ? `OK` : `Pendente`}`,
+        `2. Debitos Arquiteturais Mapeados: ${pbl.checks[1] ? `OK` : `Pendente`}`,
+        `3. Taticas N3 Validadas: ${pbl.checks[2] ? `OK` : `Pendente`}`,
+        `4. Controle N4 e Matriz ATAM: ${pbl.checks[3] ? `OK` : `Pendente`}`,
+        `Anotacoes: ${pbl.notes || `(Sem anotacoes registradas)`}`
+      ].join(`\n`);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: report,
+          contentType: `text/plain`,
+          encoding: `UTF-8`,
+          filename: `relatorio_atam_${grp.id.toLowerCase()}_t17.txt`
+        });
+      }
+    }
+
+    /* =========================================================================
+       RESTORE & INIT
+       ========================================================================= */
+    function restoreFromState(saved) {
+      if (!saved || typeof saved !== `object`) return;
+      if (saved.selectedGroup && GROUPS_DATA[saved.selectedGroup]) {
+        APP_STATE.selectedGroup = saved.selectedGroup;
+      }
+      if (typeof saved.loadPct === `number`) {
+        APP_STATE.loadPct = Math.max(15, Math.min(100, saved.loadPct));
+      }
+      if (typeof saved.legacyCoupling === `boolean`) {
+        APP_STATE.legacyCoupling = saved.legacyCoupling;
+      }
+      if (saved.tactics && typeof saved.tactics === `object`) {
+        for (const k in APP_STATE.tactics) {
+          if (typeof saved.tactics[k] === `boolean`) {
+            APP_STATE.tactics[k] = saved.tactics[k];
+          }
+        }
+      }
+      if (saved.pblByGroup && typeof saved.pblByGroup === `object`) {
+        for (const gid in APP_STATE.pblByGroup) {
+          if (saved.pblByGroup[gid]) {
+            APP_STATE.pblByGroup[gid] = saved.pblByGroup[gid];
+          }
+        }
+      }
+
+      // Sync UI inputs
+      const sliderEl = document.getElementById(`slider-load`);
+      const inputEl = document.getElementById(`input-load`);
+      if (sliderEl) sliderEl.value = APP_STATE.loadPct;
+      if (inputEl) inputEl.value = APP_STATE.loadPct;
+      updatePresetButtons(APP_STATE.loadPct);
+
+      const chkLeg = document.getElementById(`chk-legacy-coupling`);
+      if (chkLeg) chkLeg.checked = APP_STATE.legacyCoupling;
+
+      const tacMap = {
+        async: `tac-async`,
+        cb: `tac-cb`,
+        obs: `tac-obs`,
+        strangler: `tac-strangler`,
+        autoscale: `tac-autoscale`,
+        failover: `tac-failover`,
+        cyber: `tac-cyber`
+      };
+      for (const k in tacMap) {
+        const el = document.getElementById(tacMap[k]);
+        if (el) el.checked = APP_STATE.tactics[k];
+      }
+    }
+
+    async function initApp() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved) restoreFromState(saved);
+        }
+      } catch (e) {}
+
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+
+      selectGroup(APP_STATE.selectedGroup);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
