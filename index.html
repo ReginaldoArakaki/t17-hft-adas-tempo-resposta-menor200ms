@@ -717,13 +717,24 @@ let DL=null;
 $('b-exp').onclick=async()=>{
   const txt=report(),fn=fname();
   if(!DL&&window.claude&&window.claude.use){try{DL=await window.claude.use('downloads')}catch(e){DL=null}}
-  if(!DL){$('exp-st').textContent='Download indisponível nesta visualização: use "Copiar relatório".';return}
-  try{await DL.save({filename:fn,data:txt});$('exp-st').textContent='Salvo: '+fn}
-  catch(e){$('exp-st').textContent='Download recusado ou cancelado. Use "Copiar relatório".'}
+  if(DL){
+    try{await DL.save({filename:fn,data:txt});$('exp-st').textContent='Salvo: '+fn;return}
+    catch(e){/* cai para o download padrão do navegador */}
+  }
+  try{
+    const blob=new Blob(['\ufeff'+txt],{type:'text/plain;charset=utf-8'});
+    const url=URL.createObjectURL(blob),a=document.createElement('a');
+    a.href=url;a.download=fn;a.style.display='none';document.body.appendChild(a);a.click();
+    setTimeout(()=>{URL.revokeObjectURL(url);a.remove()},1500);
+    $('exp-st').textContent='Salvo: '+fn;
+  }catch(e){$('exp-st').textContent='Download indisponível neste navegador. Use "Copiar relatório".'}
 };
 $('b-copy').onclick=async()=>{
-  try{await navigator.clipboard.writeText(report());$('exp-st').textContent='Relatório copiado ('+REC.length+' amostras).'}
-  catch(e){$('exp-st').textContent='O navegador bloqueou a cópia.'}
+  const txt=report(),ok=()=>{$('exp-st').textContent='Relatório copiado ('+REC.length+' amostras).'};
+  try{await navigator.clipboard.writeText(txt);ok();return}catch(e){}
+  try{const t=document.createElement('textarea');t.value=txt;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();
+    const r=document.execCommand('copy');t.remove();if(r){ok();return}}catch(e){}
+  $('exp-st').textContent='O navegador bloqueou a cópia.'
 };
 setInterval(()=>{if(!$('exp-st').textContent.startsWith('Salvo')&&!$('exp-st').textContent.startsWith('Relatório')&&!$('exp-st').textContent.startsWith('Download')&&!$('exp-st').textContent.startsWith('O nav'))$('exp-st').textContent=REC.length+' amostras e '+FULL.length+' eventos gravados'},2000);
 (async()=>{try{if(window.claude&&window.claude.use)DL=await window.claude.use('downloads')}catch(e){}})();
